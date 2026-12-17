@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 # -*- mode: python ; coding: utf-8 -*-
 """PyInstaller spec do CANBUS Studio (modo onedir, Windows x64).
 
@@ -119,7 +121,8 @@ version_info = VSVersionInfo(
     ffi=FixedFileInfo(filevers=_v, prodvers=_v, mask=0x3F, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0),
     kids=[
         StringFileInfo([StringTable("041604B0", [
-            StringStruct("CompanyName", APP_NAME),
+            StringStruct("CompanyName", "Anderson Dantas Duarte"),
+            StringStruct("LegalCopyright", "Copyright (C) 2026 Anderson Dantas Duarte — GPL-3.0-or-later"),
             StringStruct("FileDescription", f"{APP_NAME} — Análise e diagnóstico CAN / CAN FD"),
             StringStruct("FileVersion", VERSION),
             StringStruct("InternalName", "CANBUS-Studio"),

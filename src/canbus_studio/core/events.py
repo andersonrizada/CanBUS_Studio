@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Barramento interno de eventos da aplicação (thread-safe, sem dependência de Qt).
 
 Assinantes recebem eventos na thread que os publicou; a camada de UI faz a ponte

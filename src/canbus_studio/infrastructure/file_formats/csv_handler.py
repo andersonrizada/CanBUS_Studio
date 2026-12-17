@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """CSV tabular do CANBUS Studio (preserva direção, FD/BRS/ESI e sinais DBC opcionais).
 
 Também lê o CSV nativo do python-can (``timestamp,arbitration_id,extended,remote,error,dlc,data``).

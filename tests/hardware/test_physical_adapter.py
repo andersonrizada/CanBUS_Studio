@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Validação com interface CAN física (executar manualmente em bancada).
 
 Configuração por variáveis de ambiente:

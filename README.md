@@ -234,7 +234,17 @@ O diretório contém `canbus_studio.db` (SQLite), `logs/app.log`, `captures/` e 
 
 ## Licenciamento
 
-Inventário completo das bibliotecas de terceiros em
-[packaging/licenses/THIRD_PARTY_LICENSES.txt](packaging/licenses/THIRD_PARTY_LICENSES.txt) e no menu
-*Ajuda → Sobre / Licenças*. Componentes LGPLv3 (PySide6, python-can, asammdf, python-can-candle)
-são distribuídos em modo `onedir`, permitindo a substituição das bibliotecas.
+**CANBUS Studio** — Copyright (C) 2026 **Anderson Dantas Duarte** &lt;andersonrizada@gmail.com&gt;
+
+Este programa é software livre: você pode redistribuí-lo e/ou modificá-lo sob os termos da
+**GNU General Public License**, publicada pela Free Software Foundation, na versão 3 da Licença ou
+(a seu critério) em qualquer versão posterior (**GPL-3.0-or-later**). Ele é distribuído na esperança
+de que seja útil, mas **sem nenhuma garantia**. Texto completo em [LICENSE](LICENSE).
+
+- Dependências, versões, licenças, links e obrigações de distribuição:
+  [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md) (gerado por `scripts/collect_licenses.py`).
+- Textos completos que acompanham os binários:
+  [packaging/licenses/THIRD_PARTY_LICENSES.txt](packaging/licenses/THIRD_PARTY_LICENSES.txt), também
+  disponíveis no menu *Ajuda → Sobre / Licenças*.
+- Os componentes LGPL (Qt/PySide6, python-can, asammdf, candle, libusb) são distribuídos em modo
+  `onedir`, com as bibliotecas como arquivos separados e substituíveis.

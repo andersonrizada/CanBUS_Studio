@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Decodificação DBC em tempo real com cache por ID (custo zero sem DBC carregado)."""
 
 from __future__ import annotations

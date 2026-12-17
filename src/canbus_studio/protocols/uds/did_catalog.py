@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Catálogo de Data Identifiers (padrão ISO 14229 + customizados) com codecs configuráveis."""
 
 from __future__ import annotations

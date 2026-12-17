@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """CAN Monitor — modos Trace e Fixed/Overwrite, DBC inline, detalhes do frame e cópia."""
 
 from __future__ import annotations

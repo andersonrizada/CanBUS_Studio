@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Settings — aparência, desempenho, transmissão, simulação, armazenamento e Sobre/Licenças."""
 
 from __future__ import annotations
@@ -30,7 +32,15 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from canbus_studio.__version__ import __app_name__, __version__
+from canbus_studio.__version__ import (
+    __app_name__,
+    __author__,
+    __copyright__,
+    __email__,
+    __license__,
+    __url__,
+    __version__,
+)
 from canbus_studio.app.settings import AppSettings
 from canbus_studio.core.exceptions import CanStudioError
 from canbus_studio.infrastructure.storage.paths import install_dir, resources_dir
@@ -259,13 +269,22 @@ class SettingsPage(Page):
             logo.setPixmap(pm.scaledToHeight(84, Qt.TransformationMode.SmoothTransformation))
         head.addWidget(logo)
         txt = QLabel(f"<span style='font-size:16pt; font-weight:700'>{__app_name__}</span><br>"
-                     f"Versão {__version__}<br>"
+                     f"Versão {__version__} · Licença {__license__}<br>"
+                     f"{__copyright__} &lt;<a href='mailto:{__email__}'>{__email__}</a>&gt;<br>"
+                     f"Código-fonte: <a href='{__url__}'>{__url__}</a><br>"
                      f"Python {platform.python_version()} · {platform.system()} {platform.release()} "
                      f"({platform.machine()})<br>"
                      f"Executável: {'empacotado' if getattr(sys, 'frozen', False) else 'desenvolvimento'}")
-        txt.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        txt.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+        txt.setOpenExternalLinks(True)
         head.addWidget(txt, 1)
         lay.addLayout(head)
+        gpl = QLabel(f"Autor: {__author__}. Este programa é software livre: você pode redistribuí-lo e/ou "
+                     "modificá-lo sob os termos da GNU General Public License, versão 3 ou (a seu critério) "
+                     "qualquer versão posterior. Ele é distribuído SEM NENHUMA GARANTIA. Consulte o arquivo "
+                     "LICENSE para os termos completos.")
+        gpl.setWordWrap(True)
+        lay.addWidget(gpl)
         lay.addWidget(QLabel("Componentes de terceiros e licenças:"))
         table = QTableWidget(len(THIRD_PARTY), 4)
         table.setHorizontalHeaderLabels(["Componente", "Versão", "Licença", "Uso"])

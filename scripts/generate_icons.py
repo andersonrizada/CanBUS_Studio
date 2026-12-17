@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Gera app.ico multi-resolução e assets da UI a partir de Logos/Canbusstudio_logo.png.
 
 Uso: .venv\\Scripts\\python scripts\\generate_icons.py

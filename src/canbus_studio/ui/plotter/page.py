@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Plotter — sinais DBC e bytes brutos em tempo real (pyqtgraph), cursores e exportação."""
 
 from __future__ import annotations

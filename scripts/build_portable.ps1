@@ -1,4 +1,6 @@
-﻿<#
+﻿# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
+<#
 .SYNOPSIS
     Gera a edição portátil do CANBUS Studio (PyInstaller onedir) e o ZIP de distribuição.
 

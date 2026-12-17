@@ -1,4 +1,6 @@
-﻿; Instalador Windows x64 do CANBUS Studio (Inno Setup 6)
+﻿; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright (C) 2026 Anderson Dantas Duarte
+; Instalador Windows x64 do CANBUS Studio (Inno Setup 6)
 ; Compilado por scripts\build_installer.ps1, que define AppVersion, SourceDir, OutputDir e RootDir.
 
 #ifndef AppVersion
@@ -17,13 +19,20 @@
 #define AppName "CANBUS Studio"
 #define AppExe "CANBUS-Studio.exe"
 #define AppDataFolder "CANBUS-Studio"
+#define AppAuthor "Anderson Dantas Duarte"
+#define AppUrl "https://github.com/andersonrizada/CanBUS_Studio"
 
 [Setup]
 AppId={{8E2C6F4A-3B7D-4C1E-9A55-2F0D6B1C7E93}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher={#AppName}
+AppPublisher={#AppAuthor}
+AppPublisherURL={#AppUrl}
+AppSupportURL={#AppUrl}/issues
+AppUpdatesURL={#AppUrl}/releases
+AppCopyright=Copyright (C) 2026 {#AppAuthor} — GPL-3.0-or-later
+VersionInfoCompany={#AppAuthor}
 VersionInfoVersion={#AppVersion}
 VersionInfoProductName={#AppName}
 VersionInfoDescription={#AppName} — Instalador
@@ -37,6 +46,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 LicenseFile={#RootDir}\LICENSE
+InfoBeforeFile={#RootDir}\packaging\inno\info_before.txt
 SetupIconFile={#RootDir}\src\canbus_studio\resources\icons\app.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName} {#AppVersion}

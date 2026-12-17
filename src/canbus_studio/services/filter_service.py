@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """FilterService — filtros de Hardware/Driver e de Software com escopo (visualização/gravação)."""
 
 from __future__ import annotations

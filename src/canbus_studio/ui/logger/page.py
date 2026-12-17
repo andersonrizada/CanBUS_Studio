@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Logger — gravação em ASC/BLF/CSV/SQLite/MF4 com divisão de arquivos, status e histórico de sessões."""
 
 from __future__ import annotations

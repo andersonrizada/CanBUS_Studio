@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Varredura de DIDs UDS — lê os identificadores padrão ISO 14229 (0xF180..0xF19E).
 
 Use com o Virtual CAN + ECU simulada ou com uma ECU real (perfil UDS selecionado).

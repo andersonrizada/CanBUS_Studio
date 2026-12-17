@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Hierarquia de erros traduzíveis para a interface (RNF-008).
 
 Todo erro carrega:

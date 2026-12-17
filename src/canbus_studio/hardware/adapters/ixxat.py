@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """HMS IXXAT VCI v4 (vcinpl2.dll)."""
 
 from __future__ import annotations

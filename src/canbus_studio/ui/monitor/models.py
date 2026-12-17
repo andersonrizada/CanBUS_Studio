@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Modelos Qt virtuais do Monitor: Trace (tabela) e Fixed/Overwrite (árvore com sinais DBC)."""
 
 from __future__ import annotations

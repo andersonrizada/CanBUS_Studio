@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Teste de Loopback CAN FD — envia frames FD de 8 a 64 bytes e valida o eco do peer.
 
 Em Virtual CAN, outro nó (ou o simulador) precisa reenviar o frame com ID+1. Este exemplo

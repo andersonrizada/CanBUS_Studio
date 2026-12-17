@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """DBC Manager — múltiplos bancos com prioridade, navegação de mensagens/sinais e mapa de bits."""
 
 from __future__ import annotations

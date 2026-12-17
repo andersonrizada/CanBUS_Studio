@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Statistics — taxa, carga estimada do barramento, contadores por ID e saúde das filas internas."""
 
 from __future__ import annotations

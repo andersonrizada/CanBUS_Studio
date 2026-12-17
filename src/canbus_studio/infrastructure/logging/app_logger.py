@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Log interno rotativo da aplicação (``app.log``) e trilha de auditoria (``audit.log``)."""
 
 from __future__ import annotations

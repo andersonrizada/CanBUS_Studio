@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """UdsService — perfis de ECU, catálogo de DIDs, Seed→Key, TesterPresent e auditoria."""
 
 from __future__ import annotations

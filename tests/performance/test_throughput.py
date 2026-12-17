@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Desempenho (AC-021 / RNF-002 / RNF-004).
 
 Executar explicitamente:  pytest -m performance tests/performance -s

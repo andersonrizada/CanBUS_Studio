@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Connection Manager — adaptadores, canais, CAN FD, bitrates, capacidades e perfis."""
 
 from __future__ import annotations

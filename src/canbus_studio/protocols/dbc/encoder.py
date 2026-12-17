@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Codificação de valores físicos de sinais em payload CAN/CAN FD (``cantools``)."""
 
 from __future__ import annotations

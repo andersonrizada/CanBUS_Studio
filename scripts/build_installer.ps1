@@ -1,4 +1,6 @@
-﻿<#
+﻿# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
+<#
 .SYNOPSIS
     Compila o instalador Windows x64 do CANBUS Studio (Inno Setup 6).
 

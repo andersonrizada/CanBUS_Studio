@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """PlotService — extração de séries temporais (sinais DBC ou bytes raw) em buffers NumPy."""
 
 from __future__ import annotations

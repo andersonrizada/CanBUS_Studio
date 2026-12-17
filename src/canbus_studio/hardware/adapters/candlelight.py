@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """CANable / candleLight — backends ``candle`` (WinUSB nativo, com FD) e ``gs_usb``."""
 
 from __future__ import annotations

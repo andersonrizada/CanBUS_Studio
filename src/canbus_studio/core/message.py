@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Modelo canônico de mensagem CAN (Classical CAN 2.0A/B e CAN FD).
 
 Este módulo não depende de Qt nem de bibliotecas automotivas. A conversão de/para

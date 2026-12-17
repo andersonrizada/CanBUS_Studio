@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """TransmissionService — envio manual/DBC, escalonador cíclico, presets e histórico."""
 
 from __future__ import annotations

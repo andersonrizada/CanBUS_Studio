@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Matriz de capacidades: ficha estática do adaptador refinada com o barramento aberto."""
 
 from __future__ import annotations

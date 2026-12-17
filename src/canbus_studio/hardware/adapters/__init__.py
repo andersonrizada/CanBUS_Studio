@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 from canbus_studio.hardware.adapters.base import ChannelInfo, HardwareAdapter
 from canbus_studio.hardware.adapters.canalyst import CanalystAdapter
 from canbus_studio.hardware.adapters.candlelight import CandleAdapter, GsUsbAdapter

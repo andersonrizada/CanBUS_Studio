@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """StatisticsService — contadores globais, taxa, bus load estimado e estatísticas por ID."""
 
 from __future__ import annotations

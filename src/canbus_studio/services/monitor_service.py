@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """MonitorService — buffer Trace (circular), agregação Fixed/Overwrite, Δt e busca.
 
 Totalmente independente de Qt: a UI chama :meth:`poll` em um temporizador (20–30 Hz)

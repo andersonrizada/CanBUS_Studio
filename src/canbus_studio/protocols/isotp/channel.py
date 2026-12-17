@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Canal ISO-TP sobre o barramento ativo, alimentado pela fila dedicada do dispatcher."""
 
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Núcleo CAN agnóstico: zero dependência de Qt ou de bibliotecas automotivas."""
 
 from canbus_studio.core.capabilities import CANCapabilities, CapabilityState

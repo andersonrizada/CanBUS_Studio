@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """ReplayService — reprodução de capturas com velocidade, intervalo, loop e travas de segurança."""
 
 from __future__ import annotations

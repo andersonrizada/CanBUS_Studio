@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """SDK interno exposto aos scripts de automação como o objeto ``canbus``.
 
 Todas as chamadas verificam o sinal de cancelamento, permitindo interromper o script

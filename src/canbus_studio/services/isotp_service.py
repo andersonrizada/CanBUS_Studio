@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """IsoTpService — console ISO-TP sobre o barramento ativo, com histórico de PDUs."""
 
 from __future__ import annotations

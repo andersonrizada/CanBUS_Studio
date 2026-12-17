@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Repositórios SQLite: Settings, HardwareProfiles, Sessions, TxPresets, TxHistory, DBC e UDS.
 
 Os repositórios trabalham com ``dict`` (linhas) para não acoplar a infraestrutura aos

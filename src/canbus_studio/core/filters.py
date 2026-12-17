@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Definição e avaliação de filtros CAN em dois níveis (Hardware/Driver e Software).
 
 Semântica de um :class:`FilterSet` de software:

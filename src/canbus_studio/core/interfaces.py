@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Contratos abstratos entre camadas (sem dependências de implementação)."""
 
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """BusDispatcher: distribuição de frames para consumidores com filas limitadas.
 
 Cada consumidor (Monitor, Logger, Statistics, Plotter, ISO-TP, Scripts) possui sua

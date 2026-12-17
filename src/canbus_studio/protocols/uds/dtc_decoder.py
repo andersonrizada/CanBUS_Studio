@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Decodificação ISO 14229 / SAE J2012: DTCs (P/C/B/U), bits de status e NRCs."""
 
 from __future__ import annotations

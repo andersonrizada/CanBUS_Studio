@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Resolução de diretórios: modo Instalado, Portátil ou Desenvolvimento (RNF-007)."""
 
 from __future__ import annotations

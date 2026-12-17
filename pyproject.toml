@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,6 +8,19 @@ version = "1.0.0"
 description = "CANBUS Studio — Plataforma desktop completa de monitoramento, transmissao, analise, DBC, ISO-TP e diagnostico UDS para Classical CAN e CAN FD."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Anderson Dantas Duarte", email = "andersonrizada@gmail.com" }]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Manufacturing",
+    "Operating System :: Microsoft :: Windows :: Windows 11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+    "Topic :: System :: Hardware",
+]
 dependencies = [
     "PySide6>=6.12.0",
     "python-can>=4.6.0",
@@ -31,6 +44,10 @@ dependencies = [
     "psutil>=7.0.0",
     "pydantic>=2.10.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/andersonrizada/CanBUS_Studio"
+Issues = "https://github.com/andersonrizada/CanBUS_Studio/issues"
 
 [project.optional-dependencies]
 dev = [

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Pipeline completo sobre Virtual CAN (Classical & FD) usando o container da aplicação."""
 
 import time

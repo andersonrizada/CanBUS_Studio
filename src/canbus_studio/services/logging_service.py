@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """LoggingService — gravação multi-formato em worker dedicado com controle de integridade.
 
 Regra (PRD §6.6): sessão com ``dropped_messages > 0`` é marcada ``PARTIAL_DROPPED``.

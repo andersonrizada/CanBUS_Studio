@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Verificação de DLLs proprietárias de fabricantes no Windows (PRD §9.1)."""
 
 from __future__ import annotations

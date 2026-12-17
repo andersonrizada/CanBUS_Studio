@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Transmit — envio manual (raw), codificador DBC, transmissões cíclicas, presets e histórico."""
 
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Contrato base dos adaptadores de hardware multi-fabricante.
 
 Cada adaptador concentra: descoberta de canais, matriz de capacidades estática,

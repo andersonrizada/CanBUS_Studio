@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """ASAM MDF4 (.mf4) — gravação/leitura no formato de bus logging (via python-can + asammdf)."""
 
 from __future__ import annotations

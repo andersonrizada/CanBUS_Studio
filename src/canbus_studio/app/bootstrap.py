@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Inicialização segura: diretórios, logging, banco de dados e tratamento global de exceções."""
 
 from __future__ import annotations

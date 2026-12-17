@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Container da aplicação: cria e conecta todos os serviços (sem dependência de Qt)."""
 
 from __future__ import annotations

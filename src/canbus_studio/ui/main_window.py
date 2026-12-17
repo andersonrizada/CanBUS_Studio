@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Janela principal: navegação lateral, telas empilhadas, barra de status e menus."""
 
 from __future__ import annotations

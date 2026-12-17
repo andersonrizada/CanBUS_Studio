@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Provedores plugáveis de algoritmo Seed → Key (UDS 0x27).
 
 Um script de usuário deve definir::

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Virtual CAN (python-can ``virtual`` / ``udp_multicast``) + gerador de tráfego simulado.
 
 O :class:`TrafficSimulator` abre um segundo nó no mesmo canal virtual e transmite

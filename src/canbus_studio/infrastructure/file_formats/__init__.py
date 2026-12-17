@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Leitores e gravadores unificados: ASC, BLF, CSV, SQLite e MF4."""
 
 from __future__ import annotations

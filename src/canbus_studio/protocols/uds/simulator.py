@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """ECU UDS simulada sobre Virtual CAN (para demonstração, desenvolvimento e testes).
 
 Responde em 0x7E8 a requisições físicas em 0x7E0 e funcionais em 0x7DF, com

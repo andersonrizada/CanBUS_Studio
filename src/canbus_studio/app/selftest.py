@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Autoteste da instalação (``CANBUS-Studio.exe --self-test``).
 
 Exercita, sem interface, os componentes carregados sob demanda — formatos de captura, DBC,

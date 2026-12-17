@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Matriz de capacidades de interface com três estados explícitos (PRD §9.2)."""
 
 from __future__ import annotations

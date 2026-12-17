@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Filters — regras de hardware (driver) e software, com escopos Monitor/Logger/Estatísticas."""
 
 from __future__ import annotations

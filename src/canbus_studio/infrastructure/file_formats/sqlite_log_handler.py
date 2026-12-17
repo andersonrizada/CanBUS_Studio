@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Captura em SQLite estruturada, indexada e consultável (tabela ``can_frames``).
 
 Também lê bancos gerados pelo ``python-can`` (tabela ``messages``).

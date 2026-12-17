@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """ISO-TP Console — canal ISO 15765-2 configurável (todos os modos de endereçamento, CAN FD)."""
 
 from __future__ import annotations

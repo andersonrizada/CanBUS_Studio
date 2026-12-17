@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Gerenciamento de múltiplos bancos de sinais (DBC/SYM/KCD/ARXML) via ``cantools``."""
 
 from __future__ import annotations

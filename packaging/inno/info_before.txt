@@ -1,0 +1,23 @@
+﻿CANBUS Studio
+Copyright (C) 2026 Anderson Dantas Duarte <andersonrizada@gmail.com>
+https://github.com/andersonrizada/CanBUS_Studio
+
+Este programa é software livre: você pode redistribuí-lo e/ou modificá-lo sob os termos da
+GNU General Public License, publicada pela Free Software Foundation, na versão 3 da Licença
+ou (a seu critério) em qualquer versão posterior (GPL-3.0-or-later).
+
+Este programa é distribuído na esperança de que seja útil, mas SEM NENHUMA GARANTIA; sem
+sequer a garantia implícita de COMERCIABILIDADE ou ADEQUAÇÃO A UMA FINALIDADE ESPECÍFICA.
+Consulte a GNU General Public License para mais detalhes. O código-fonte correspondente está
+disponível no endereço acima.
+
+AVISO DE SEGURANÇA
+A transmissão de frames, o replay de capturas e os serviços de diagnóstico UDS (ECU Reset,
+Write DID, Clear DTC, Routine Control) podem alterar o comportamento de veículos, ECUs e
+equipamentos reais. Use apenas em ambiente controlado e sob sua inteira responsabilidade.
+
+Componentes de terceiros
+O pacote inclui bibliotecas de código aberto sob as próprias licenças (LGPL-3.0, LGPL-2.1,
+MIT, BSD, Apache-2.0, PSF, entre outras). A lista e os textos completos ficam na pasta
+"licenses" da instalação. Drivers de fabricantes (PEAK, Kvaser, Vector, IXXAT) não são
+incluídos e devem ser instalados à parte.

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Dashboard — visão executiva da bancada, métricas ao vivo, módulos ativos e atalhos."""
 
 from __future__ import annotations

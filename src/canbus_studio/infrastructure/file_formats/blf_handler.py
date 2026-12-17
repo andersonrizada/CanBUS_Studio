@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
 """Vector Binary Logging Format (.blf) — leitura e escrita via python-can."""
 
 from __future__ import annotations
