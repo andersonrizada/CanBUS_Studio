@@ -7,7 +7,7 @@ Este módulo não depende de Qt nem de bibliotecas automotivas. A conversão de/
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
@@ -126,7 +126,6 @@ class CANMessage:
     is_rx: bool = True
     dlc: int = -1
     channel: str = ""
-    extra: dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if not isinstance(self.data, bytes):

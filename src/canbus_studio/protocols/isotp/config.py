@@ -79,9 +79,9 @@ class IsoTpConfig(BaseModel):
         else:
             self.tx_data_length = 8
             self.bitrate_switch = False
-        if not self.addressing_mode.is_29bit and self.addressing_mode.uses_ids:
-            if self.tx_id > 0x7FF or self.rx_id > 0x7FF:
-                raise ValueError("IDs 11-bit devem estar entre 0x000 e 0x7FF")
+        if (not self.addressing_mode.is_29bit and self.addressing_mode.uses_ids
+                and (self.tx_id > 0x7FF or self.rx_id > 0x7FF)):
+            raise ValueError("IDs 11-bit devem estar entre 0x000 e 0x7FF")
         return self
 
     # ------------------------------------------------------------------ conversões

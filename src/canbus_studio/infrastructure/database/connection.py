@@ -42,10 +42,12 @@ class Database:
                 raise
 
     def execute(self, sql: str, params: Sequence[Any] | dict[str, Any] = ()) -> int:
-        """Executa e confirma; retorna ``lastrowid``."""
+        """Executa e confirma; retorna ``lastrowid`` (INSERT) ou ``rowcount`` (demais)."""
         with self.transaction() as conn:
             cur = conn.execute(sql, params)
-            return cur.lastrowid or cur.rowcount
+            if sql.lstrip()[:6].upper() == "INSERT":
+                return cur.lastrowid or 0
+            return cur.rowcount
 
     def executemany(self, sql: str, rows: Iterable[Sequence[Any]]) -> None:
         with self.transaction() as conn:
