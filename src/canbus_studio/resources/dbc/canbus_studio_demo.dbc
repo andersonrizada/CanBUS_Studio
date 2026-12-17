@@ -1,0 +1,108 @@
+VERSION "CANBUS Studio Demo 1.0"
+
+
+NS_ :
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	BA_DEF_DEF_
+	SIG_GROUP_
+	SIG_VALTYPE_
+
+BS_:
+
+BU_: ECM ABS TCM BCM BMS DIAG TESTER
+
+
+BO_ 256 EngineData: 8 ECM
+ SG_ EngineSpeed : 0|16@1+ (0.25,0) [0|16383.75] "rpm" TCM,ABS
+ SG_ CoolantTemp : 16|8@1+ (1,-40) [-40|215] "degC" BCM
+ SG_ ThrottlePosition : 24|8@1+ (0.4,0) [0|100] "%" TCM
+ SG_ EngineLoad : 32|8@1+ (0.4,0) [0|100] "%" TCM
+ SG_ OilPressure : 40|8@1+ (4,0) [0|1020] "kPa" BCM
+ SG_ EngineState : 48|2@1+ (1,0) [0|3] "" TCM,BCM
+ SG_ AliveCounter : 52|4@1+ (1,0) [0|15] "" TCM
+
+BO_ 512 VehicleDynamics: 8 ABS
+ SG_ VehicleSpeed : 0|16@1+ (0.01,0) [0|655.35] "km/h" ECM,TCM,BCM
+ SG_ LongAccel : 16|16@1- (0.001,0) [-32.768|32.767] "m/s2" ECM
+ SG_ YawRate : 32|16@1- (0.01,0) [-327.68|327.67] "deg/s" ECM
+ SG_ BrakePressed : 48|1@1+ (1,0) [0|1] "" ECM,TCM
+
+BO_ 768 TransmissionStatus: 4 TCM
+ SG_ GearSelector : 0|4@1+ (1,0) [0|15] "" ECM,BCM
+ SG_ CurrentGear : 4|4@1+ (1,0) [0|8] "" ECM,BCM
+ SG_ TransOilTemp : 8|8@1+ (1,-40) [-40|215] "degC" ECM
+
+BO_ 2566844672 BodyStatus: 8 BCM
+ SG_ DoorFrontLeft : 0|1@1+ (1,0) [0|1] "" ECM
+ SG_ DoorFrontRight : 1|1@1+ (1,0) [0|1] "" ECM
+ SG_ Headlights : 2|2@1+ (1,0) [0|3] "" ECM
+ SG_ BatteryVoltage : 8|16@1+ (0.001,0) [0|65.535] "V" ECM,BMS
+ SG_ AmbientTemp : 24|16@1- (0.1,0) [-3276.8|3276.7] "degC" ECM
+
+BO_ 1024 BatteryPackFD: 64 BMS
+ SG_ PackVoltage : 0|16@1+ (0.1,0) [0|6553.5] "V" ECM
+ SG_ PackCurrent : 16|16@1- (0.1,0) [-3276.8|3276.7] "A" ECM
+ SG_ StateOfCharge : 32|8@1+ (0.5,0) [0|100] "%" ECM,BCM
+ SG_ CellVoltage01 : 40|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage02 : 56|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage03 : 72|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage04 : 88|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage05 : 104|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage06 : 120|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage07 : 136|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage08 : 152|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage09 : 168|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage10 : 184|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage11 : 200|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage12 : 216|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage13 : 232|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage14 : 248|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage15 : 264|16@1+ (0.001,0) [0|65.535] "V" ECM
+ SG_ CellVoltage16 : 280|16@1+ (0.001,0) [0|65.535] "V" ECM
+
+BO_ 1280 DiagMux: 8 DIAG
+ SG_ MuxSelector M : 0|8@1+ (1,0) [0|255] "" ECM
+ SG_ FuelFlow m0 : 8|16@1+ (0.1,0) [0|6553.5] "l/h" ECM
+ SG_ IntakePressure m1 : 8|16@1+ (0.01,0) [0|655.35] "kPa" ECM
+
+BO_ 801 TesterCommand: 8 TESTER
+ SG_ Command : 0|8@1+ (1,0) [0|255] "" ECM
+ SG_ Parameter : 8|16@1+ (1,0) [0|65535] "" ECM
+ SG_ Enable : 24|1@1+ (1,0) [0|1] "" ECM
+
+
+CM_ "Banco de dados de demonstração do CANBUS Studio (compatível com o simulador Virtual CAN).";
+CM_ BU_ ECM "Engine Control Module";
+CM_ BU_ BMS "Battery Management System (CAN FD)";
+CM_ BO_ 256 "Dados do motor — ciclo 10 ms";
+CM_ BO_ 1024 "Pacote de bateria — CAN FD 64 bytes com BRS";
+CM_ BO_ 1280 "Mensagem multiplexada de diagnóstico";
+CM_ SG_ 256 EngineSpeed "Rotação do motor";
+
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_ BO_ "VFrameFormat" ENUM "StandardCAN","ExtendedCAN","reserved","J1939PG","reserved","reserved","reserved","reserved","reserved","reserved","reserved","reserved","reserved","reserved","StandardCAN_FD","ExtendedCAN_FD";
+BA_DEF_ BO_ "CANFD_BRS" ENUM "0","1";
+BA_DEF_ "BusType" STRING ;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_DEF_DEF_ "VFrameFormat" "StandardCAN";
+BA_DEF_DEF_ "CANFD_BRS" "1";
+BA_DEF_DEF_ "BusType" "CAN FD";
+BA_ "BusType" "CAN FD";
+BA_ "GenMsgCycleTime" BO_ 256 10;
+BA_ "GenMsgCycleTime" BO_ 512 20;
+BA_ "GenMsgCycleTime" BO_ 768 50;
+BA_ "GenMsgCycleTime" BO_ 2566844672 100;
+BA_ "VFrameFormat" BO_ 2566844672 1;
+BA_ "GenMsgCycleTime" BO_ 1024 100;
+BA_ "VFrameFormat" BO_ 1024 14;
+BA_ "CANFD_BRS" BO_ 1024 1;
+BA_ "GenMsgCycleTime" BO_ 1280 200;
+
+VAL_ 256 EngineState 0 "Off" 1 "Cranking" 2 "Running" 3 "Fault" ;
+VAL_ 768 GearSelector 0 "P" 1 "R" 2 "N" 3 "D" 4 "S" 15 "Invalid" ;
+VAL_ 2566844672 Headlights 0 "Off" 1 "Low" 2 "High" 3 "Error" ;
+VAL_ 1280 MuxSelector 0 "FuelFlow" 1 "IntakePressure" ;
