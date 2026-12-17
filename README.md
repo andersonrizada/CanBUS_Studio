@@ -26,6 +26,7 @@
 
 ## Sumário
 
+- [Download](#download)
 - [Visão geral](#visão-geral)
 - [Capturas de tela](#capturas-de-tela)
 - [Módulos da v1.0](#módulos-da-v10)
@@ -42,6 +43,15 @@
 - [Licenciamento](#licenciamento)
 
 ---
+
+## Download
+
+Instalador e versão portátil para **Windows 10/11 x64** na página de
+[Releases](https://github.com/andersonrizada/CanBUS_Studio/releases/latest), com checksums SHA-256.
+
+**Code signing policy:** Free code signing provided by [SignPath.io](https://about.signpath.io),
+certificate by [SignPath Foundation](https://signpath.org). Veja o que é assinado, a equipe e a
+política de privacidade em [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
 ## Visão geral
 
@@ -267,6 +277,19 @@ Por padrão, as suítes `performance` e `hardware` ficam fora da execução padr
 - O instalador requer **Inno Setup 6** (`ISCC.exe`) no PATH ou no local padrão
   (`winget install --id JRSoftware.InnoSetup -e`). Use `-Rebuild` para refazer o bundle portátil.
 - Drivers de fabricantes (PEAK, Kvaser, Vector, IXXAT) **não** são redistribuídos; instale-os à parte.
+
+### Release automatizada (GitHub Actions + SignPath)
+
+O workflow [.github/workflows/release.yml](.github/workflows/release.yml) roda em agentes Windows
+do GitHub a cada tag `vX.Y.Z` (ou manualmente). Ele faz lint, testes, bundle portátil com smoke
+test e autoteste, assina `CANBUS-Studio.exe`, gera e assina o instalador, monta o ZIP e o
+`SHA256SUMS.txt` e anexa tudo à release. A assinatura usa a SignPath Foundation (configurações em
+[.signpath/](.signpath/)) e só é feita quando as variáveis `SIGNPATH_*` estão configuradas; cada
+release exige aprovação manual no portal da SignPath.
+
+```powershell
+git tag -a v1.0.1 -m "CANBUS Studio 1.0.1"; git push origin v1.0.1
+```
 
 ### Linha de comando
 

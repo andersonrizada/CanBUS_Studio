@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Copyright (C) 2026 Anderson Dantas Duarte
+
+  Configuração de artefato da SignPath para o CANBUS Studio (cópia de referência).
+  Cole este conteúdo em SignPath → projeto → Artifact configurations → "default" (padrão).
+  Usada para o executável do app, CANBUS-Studio.exe (PyInstaller). O instalador usa
+  artifact-configuration-installer.xml.
+
+  O workflow .github/workflows/release.yml envia um único .exe por solicitação
+  (upload-artifact com archive: false, skip-decompress: true), por isso a raiz é <pe-file>.
+
+  As restrições de metadados exigidas pela SignPath Foundation (nome do produto = nome do
+  projeto, versão do produto igual em toda a build) conferem com a version info gravada por
+  packaging/pyinstaller/canbus_studio.spec e packaging/inno/canbus_studio.iss.
+  Bibliotecas de terceiros (Qt, Python, libusb…) NÃO são assinadas: apenas binários próprios.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <pe-file path="CANBUS-Studio.exe" product-name="CANBUS Studio" product-version="${version}">
+    <authenticode-sign />
+  </pe-file>
+</artifact-configuration>

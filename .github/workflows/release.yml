@@ -1,0 +1,225 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Anderson Dantas Duarte
+#
+# Build, testes e assinatura de código (SignPath Foundation) dos binários do CANBUS Studio.
+#
+# - Push de uma tag vX.Y.Z: compila, testa, assina e anexa os arquivos a uma release
+#   (criada como rascunho se ainda não existir).
+# - Execução manual (workflow_dispatch): compila, testa e, se a SignPath estiver
+#   configurada, assina; os arquivos ficam como artefatos da execução.
+#
+# Configuração no GitHub (Settings → Secrets and variables → Actions):
+#   secret   SIGNPATH_API_TOKEN          token de um usuário "submitter" na SignPath
+#   variable SIGNPATH_ORGANIZATION_ID    ID da organização na SignPath
+#   variable SIGNPATH_PROJECT_SLUG       ex.: canbus-studio
+#   variable SIGNPATH_SIGNING_POLICY     ex.: release-signing
+#   variable SIGNPATH_INSTALLER_ARTIFACT_CONFIG  opcional; padrão "installer"
+#            (o app usa a artifact configuration padrão "default")
+# Sem SIGNPATH_ORGANIZATION_ID, as etapas de assinatura são puladas e nada é publicado na release.
+#
+# Política de assinatura: CODE_SIGNING_POLICY.md. Configuração de artefato: .signpath/artifact-configuration.xml
+
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # anexar arquivos à release
+  actions: read     # a SignPath lê o artefato da execução
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-sign:
+    name: Build, teste e assinatura (Windows x64)
+    # A SignPath Foundation exige agentes hospedados pelo GitHub em todos os jobs até a assinatura
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: powershell
+    env:
+      SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+      PYTHONUTF8: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          architecture: x64
+
+      - name: Versão do produto
+        id: version
+        run: |
+          $v = [regex]::Match((Get-Content src\canbus_studio\__version__.py -Raw), '__version__\s*=\s*"([^"]+)"').Groups[1].Value
+          if (-not $v) { throw "Versão não encontrada em __version__.py" }
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "v$v") {
+            throw "A tag $env:GITHUB_REF_NAME não corresponde à versão $v de __version__.py"
+          }
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "CANBUS Studio $v"
+
+      - name: Ambiente virtual e dependências
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python -m pip install --upgrade pip
+          .\.venv\Scripts\python -m pip install -r requirements.txt
+          .\.venv\Scripts\python -m pip install -e . --no-deps
+
+      - name: Lint
+        run: .\.venv\Scripts\python -m ruff check src tests scripts packaging
+
+      - name: Testes (unitários, integração e interface)
+        run: .\.venv\Scripts\python -m pytest tests -q
+
+      - name: Bundle portátil (PyInstaller + smoke test + autoteste)
+        run: .\scripts\build_portable.ps1 -NoZip
+
+      # ------------------------------------------------------------------ assinatura do app
+      - name: Enviar executável não assinado
+        if: env.SIGN == 'true'
+        id: upload-app
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-app
+          path: dist/CANBUS-Studio-Portable/CANBUS-Studio.exe
+          archive: false
+          if-no-files-found: error
+
+      - name: Assinar executável (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY }}
+          github-artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
+          skip-decompress: true
+          wait-for-completion: true
+          # cada release precisa de aprovação manual na SignPath: até 2 h para aprovar
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed/app
+          parameters: |
+            version: ${{ toJSON(steps.version.outputs.version) }}
+
+      - name: Substituir pelo executável assinado
+        if: env.SIGN == 'true'
+        run: |
+          $signed = Get-ChildItem signed\app -Filter *.exe -Recurse | Select-Object -First 1
+          if (-not $signed) { throw "Executável assinado não encontrado em signed\app" }
+          Copy-Item $signed.FullName dist\CANBUS-Studio-Portable\CANBUS-Studio.exe -Force
+          $sig = Get-AuthenticodeSignature dist\CANBUS-Studio-Portable\CANBUS-Studio.exe
+          if ($sig.Status -ne "Valid") { throw "Assinatura inválida: $($sig.Status) $($sig.StatusMessage)" }
+          Write-Host "Assinado por: $($sig.SignerCertificate.Subject)"
+
+      # ------------------------------------------------------------------ instalador
+      - name: Inno Setup
+        run: |
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { throw "falha ao instalar Inno Setup" } }
+
+      - name: Instalador (a partir do bundle já assinado)
+        run: .\scripts\build_installer.ps1
+
+      - name: Enviar instalador não assinado
+        if: env.SIGN == 'true'
+        id: upload-setup
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-setup
+          path: dist/CANBUS-Studio-Setup-${{ steps.version.outputs.version }}-x64.exe
+          archive: false
+          if-no-files-found: error
+
+      - name: Assinar instalador (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_INSTALLER_ARTIFACT_CONFIG || 'installer' }}
+          github-artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
+          skip-decompress: true
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed/setup
+          parameters: |
+            version: ${{ toJSON(steps.version.outputs.version) }}
+
+      - name: Substituir pelo instalador assinado
+        if: env.SIGN == 'true'
+        run: |
+          $name = "CANBUS-Studio-Setup-${{ steps.version.outputs.version }}-x64.exe"
+          $signed = Get-ChildItem signed\setup -Filter *.exe -Recurse | Select-Object -First 1
+          if (-not $signed) { throw "Instalador assinado não encontrado em signed\setup" }
+          Copy-Item $signed.FullName "dist\$name" -Force
+          $sig = Get-AuthenticodeSignature "dist\$name"
+          if ($sig.Status -ne "Valid") { throw "Assinatura inválida: $($sig.Status) $($sig.StatusMessage)" }
+
+      # ------------------------------------------------------------------ pacotes finais
+      - name: ZIP portátil e checksums
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          $zip = "dist\CANBUS-Studio-$v-Portable-x64.zip"
+          if (Test-Path $zip) { Remove-Item $zip }
+          Compress-Archive -Path dist\CANBUS-Studio-Portable -DestinationPath $zip -CompressionLevel Optimal
+          $files = @("CANBUS-Studio-Setup-$v-x64.exe", "CANBUS-Studio-$v-Portable-x64.zip")
+          $lines = foreach ($f in $files) { "{0} *{1}" -f (Get-FileHash "dist\$f" -Algorithm SHA256).Hash.ToLower(), $f }
+          $lines | Set-Content dist\SHA256SUMS.txt -Encoding ascii
+          Get-Content dist\SHA256SUMS.txt
+
+      - name: Guardar pacotes da execução
+        uses: actions/upload-artifact@v7
+        with:
+          name: CANBUS-Studio-${{ steps.version.outputs.version }}${{ env.SIGN == 'true' && '' || '-unsigned' }}
+          path: |
+            dist/CANBUS-Studio-Setup-*.exe
+            dist/CANBUS-Studio-*-Portable-x64.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Anexar à release
+        if: env.SIGN == 'true' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $v = "${{ steps.version.outputs.version }}"
+          # PowerShell 5.1: stderr redirecionado de programa nativo vira erro com EAP=Stop
+          $ErrorActionPreference = "Continue"
+          gh release view $tag 2>&1 | Out-Null
+          $exists = $LASTEXITCODE -eq 0
+          $ErrorActionPreference = "Stop"
+          if (-not $exists) {
+            @(
+              "CANBUS Studio $v",
+              "",
+              "| Arquivo | Uso |",
+              "|---|---|",
+              "| CANBUS-Studio-Setup-$v-x64.exe | Instalador |",
+              "| CANBUS-Studio-$v-Portable-x64.zip | Versão portátil (extrair e executar) |",
+              "| SHA256SUMS.txt | Checksums SHA-256 |",
+              "",
+              "## Code signing policy",
+              "",
+              "Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).",
+              "Detalhes em [CODE_SIGNING_POLICY.md](https://github.com/$env:GITHUB_REPOSITORY/blob/$tag/CODE_SIGNING_POLICY.md)."
+            ) | Set-Content release_notes.md -Encoding utf8
+            gh release create $tag --draft --title "CANBUS Studio $v" --notes-file release_notes.md
+            if ($LASTEXITCODE -ne 0) { throw "falha ao criar a release" }
+          }
+          gh release upload $tag "dist\CANBUS-Studio-Setup-$v-x64.exe" "dist\CANBUS-Studio-$v-Portable-x64.zip" dist\SHA256SUMS.txt --clobber
+          if ($LASTEXITCODE -ne 0) { throw "falha ao anexar arquivos à release" }

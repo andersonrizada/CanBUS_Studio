@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Copyright (C) 2026 Anderson Dantas Duarte
+
+  Configuração de artefato da SignPath para o instalador CANBUS-Studio-Setup-X.Y.Z-x64.exe.
+  Cole em SignPath → projeto → Artifact configurations → nova configuração com slug "installer"
+  (ou outro slug, informado na variável SIGNPATH_INSTALLER_ARTIFACT_CONFIG do repositório).
+
+  ATENÇÃO — validar no primeiro envio com a signing policy de teste da SignPath:
+  o Inno Setup grava a version info do instalador em campos de tamanho fixo, completados
+  com espaços à direita (ex.: ProductName = "CANBUS Studio" + 47 espaços). A documentação da
+  SignPath não informa se a comparação de metadados ignora esses espaços. Se a solicitação for
+  recusada por divergência de metadados, use os valores com os espaços exatamente como o
+  arquivo os contém (conferir com: (Get-Item setup.exe).VersionInfo | Format-List *) ou
+  consulte o suporte da SignPath.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <pe-file path="CANBUS-Studio-Setup-*-x64.exe" product-name="CANBUS Studio" product-version="${version}">
+    <authenticode-sign />
+  </pe-file>
+</artifact-configuration>
