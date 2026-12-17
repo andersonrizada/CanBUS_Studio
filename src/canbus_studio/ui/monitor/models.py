@@ -16,6 +16,10 @@ from canbus_studio.ui import theme
 DATA_ROLE = Qt.ItemDataRole.UserRole + 1  # retorna o CANMessage
 DIFF_ROLE = Qt.ItemDataRole.UserRole + 2  # retorna lista de idades (s) de alteração por byte
 
+# Papéis efetivamente respondidos: os demais retornam imediatamente (o Qt consulta ~10 papéis por célula)
+_ROLES = frozenset({Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ForegroundRole,
+                    Qt.ItemDataRole.TextAlignmentRole, DATA_ROLE, DIFF_ROLE, Qt.ItemDataRole.ToolTipRole})
+
 
 class DisplayOptions:
     def __init__(self) -> None:
@@ -101,6 +105,8 @@ class TraceModel(QAbstractTableModel):
         return None
 
     def data(self, index: QModelIndex, role=Qt.ItemDataRole.DisplayRole):
+        if role not in _ROLES:
+            return None
         e = self.entry(index.row())
         if e is None:
             return None
@@ -241,7 +247,7 @@ class FixedModel(QAbstractItemModel):
 
     # -- dados
     def data(self, index: QModelIndex, role=Qt.ItemDataRole.DisplayRole):
-        if not index.isValid():
+        if role not in _ROLES or not index.isValid():
             return None
         if index.internalId() != 0:
             return self._signal_data(index, role)

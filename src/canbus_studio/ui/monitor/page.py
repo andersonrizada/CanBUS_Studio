@@ -60,31 +60,34 @@ class ByteDiffDelegate(QStyledItemDelegate):
         style = option.widget.style() if option.widget else None
         if style:
             style.drawControl(QStyle.ControlElement.CE_ItemViewItem, option, painter, option.widget)
+        # Desenho em poucas chamadas ao Qt (cada chamada libera/readquire o GIL sob carga):
+        # um retângulo por byte alterado recentemente + o texto inteiro de uma só vez.
         painter.save()
         painter.setFont(option.font)
         fm = painter.fontMetrics()
-        cw = fm.horizontalAdvance("0")
-        x = option.rect.x() + 4
+        cw = fm.horizontalAdvance("00 ") / 3.0  # fonte monoespaçada
+        x0 = option.rect.x() + 4
         y = option.rect.y()
         h = option.rect.height()
         p = theme.current()
-        highlight = QColor(p.diff)
         selected = bool(option.state & QStyle.StateFlag.State_Selected)
-        fg = QColor("#FFFFFF") if selected else (index.data(Qt.ItemDataRole.ForegroundRole) or QColor(p.text))
-        limit = self.opts.diff_ms / 1000.0
-        for i, ch in enumerate(text):
-            byte_idx = i // 3
-            is_hex = i % 3 != 2 and byte_idx < len(ages) and i < len(ages) * 3
-            if is_hex and ages[byte_idx] < limit and not selected:
-                alpha = int(220 * (1 - ages[byte_idx] / limit)) + 35
+        if not selected:
+            limit = self.opts.diff_ms / 1000.0
+            highlight = QColor(p.diff)
+            right = option.rect.right()
+            for byte_idx, age in enumerate(ages):
+                if age >= limit:
+                    continue
+                bx = int(x0 + byte_idx * 3 * cw)
+                if bx > right:
+                    break
                 c = QColor(highlight)
-                c.setAlpha(alpha)
-                painter.fillRect(QRect(x, y + 2, cw, h - 4), c)
-            painter.setPen(fg)
-            painter.drawText(QRect(x, y, cw, h), int(Qt.AlignmentFlag.AlignVCenter), ch)
-            x += cw
-            if x > option.rect.right():
-                break
+                c.setAlpha(int(220 * (1 - age / limit)) + 35)
+                painter.fillRect(QRect(bx, y + 2, int(2 * cw) + 1, h - 4), c)
+        fg = QColor("#FFFFFF") if selected else (index.data(Qt.ItemDataRole.ForegroundRole) or QColor(p.text))
+        painter.setPen(fg)
+        painter.drawText(QRect(x0, y, option.rect.width() - 4, h),
+                         int(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft), text)
         painter.restore()
 
 
