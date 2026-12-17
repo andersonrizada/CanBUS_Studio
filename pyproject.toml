@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "canbus-studio"
 version = "1.0.0"
 description = "CANBUS Studio — Plataforma desktop completa de monitoramento, transmissao, analise, DBC, ISO-TP e diagnostico UDS para Classical CAN e CAN FD."
-readme = "README.prd"
+readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "PySide6>=6.12.0",
@@ -49,7 +49,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q -m \"not hardware and not performance\""
 markers = [
     "hardware: testes que exigem interface CAN fisica conectada",
     "performance: testes de vazao, memoria e responsividade",

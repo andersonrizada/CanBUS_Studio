@@ -1,0 +1,20 @@
+# Ambiente
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Ferramentas
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build
+build/
+dist/
+src/canbus_studio/resources/icons/app.ico
+
+# Dados locais de execução
+data/
+*.log
