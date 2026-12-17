@@ -122,7 +122,7 @@ CanBUS_Studio/
 │   ├── ui/                       Janela principal, tema e uma pasta por tela
 │   └── resources/                Ícones, estilos, imagens, DBC de exemplo
 ├── tests/                        unit · integration · ui · hardware · performance
-├── scripts/                      generate_icons.py · build_portable.ps1 · build_installer.ps1
+├── scripts/                      generate_icons.py · collect_licenses.py · build_portable.ps1 · build_installer.ps1
 └── packaging/                    pyinstaller/ · inno/ · licenses/
 ```
 
@@ -193,7 +193,24 @@ Por padrão, as suítes `performance` e `hardware` ficam fora da execução padr
 
 - PyInstaller em modo **`onedir`** (exigência LGPLv3: bibliotecas substituíveis em `_internal/`).
 - Módulos Qt não utilizados (`QtWebEngine*`, `Qt3D*`, `QtMultimedia*`, `QtQuick*`) são excluídos.
-- O instalador requer **Inno Setup 6** (`ISCC.exe`) no PATH ou no local padrão.
+- `build_portable.ps1` gera `packaging/licenses/THIRD_PARTY_LICENSES.txt` (`scripts/collect_licenses.py`),
+  congela o app, monta `dist\CANBUS-Studio-Portable\` e valida o executável com `--smoke-test` e
+  `--self-test` antes de compactar. Parâmetros: `-SkipSmokeTest`, `-NoZip`, `-Clean`.
+- O instalador requer **Inno Setup 6** (`ISCC.exe`) no PATH ou no local padrão
+  (`winget install --id JRSoftware.InnoSetup -e`). Use `-Rebuild` para refazer o bundle portátil.
+- Drivers de fabricantes (PEAK, Kvaser, Vector, IXXAT) **não** são redistribuídos; instale-os à parte.
+
+### Linha de comando
+
+```powershell
+CANBUS-Studio.exe [arquivos...]     # .dbc -> DBC Manager; .blf/.asc/.csv/.mf4/.sqlite -> Replay
+  --virtual                         # conecta ao Virtual CAN com simulador ao iniciar
+  --last-profile                    # reconecta ao último perfil de conexão
+  --data-dir PASTA                  # diretório de dados alternativo
+  --self-test                       # autodiagnóstico (DBC, formatos, UDS, libusb, backends, GUI)
+  --smoke-test MS                   # abre a janela, percorre as telas e sai após MS ms
+  --version
+```
 
 ## Dados do usuário e modo portátil
 

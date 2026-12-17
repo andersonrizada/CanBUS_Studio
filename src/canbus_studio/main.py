@@ -14,11 +14,15 @@ log = logging.getLogger(__name__)
 
 def _parse_args(argv: list[str]) -> argparse.Namespace:
     p = argparse.ArgumentParser(prog="CANBUS-Studio", description=f"{__app_name__} {__version__}")
+    p.add_argument("files", nargs="*", help="Arquivos a abrir: DBC (.dbc/.sym/.kcd/.arxml) ou captura para Replay")
     p.add_argument("--data-dir", help="Pasta de dados alternativa (banco, logs, capturas)")
     p.add_argument("--virtual", action="store_true", help="Conecta ao Virtual CAN com simulador ao iniciar")
     p.add_argument("--last-profile", action="store_true", help="Reconecta ao último perfil de hardware usado")
     p.add_argument("--smoke-test", type=int, metavar="MS", default=0,
                    help="Abre a janela e encerra após MS milissegundos (verificação de build)")
+    p.add_argument("--self-test", action="store_true",
+                   help="Verifica a instalação (formatos, DBC, UDS, libusb, gráficos) e encerra; "
+                        "relatório em <dados>/logs/selftest.txt")
     p.add_argument("--version", action="version", version=f"{__app_name__} {__version__}")
     return p.parse_args(argv)
 
@@ -112,6 +116,17 @@ def main(argv: list[str] | None = None) -> int:
 
     status("Carregando serviços…")
     application = Application(boot)
+    if args.self_test:
+        from canbus_studio.app.selftest import format_report, run_self_test
+
+        results = run_self_test(application)
+        report = format_report(results)
+        (boot.paths.logs_dir / "selftest.txt").write_text(report + "\n", encoding="utf-8")
+        log.info("Autoteste: %d/%d verificações aprovadas", sum(r.ok for r in results), len(results))
+        if sys.stdout is not None:
+            print(report)
+        application.shutdown()
+        return 0 if all(r.ok for r in results) else 1
     s = application.settings
     theme.apply_theme(qt_app, s.theme.value, s.font_scale)
 
@@ -135,7 +150,20 @@ def main(argv: list[str] | None = None) -> int:
 
             show_error(window, exc, "Conexão automática")
 
+    def open_files() -> None:
+        from pathlib import Path
+
+        for f in args.files:
+            p = Path(f)
+            if not p.is_file():
+                continue
+            if p.suffix.lower() in (".dbc", ".sym", ".kcd", ".arxml"):
+                window.goto("DbcPage").load_path(str(p))
+            elif p.suffix.lower() in (".asc", ".blf", ".csv", ".sqlite", ".db", ".mf4"):
+                window.goto("ReplayPage").load_file(str(p))
+
     QTimer.singleShot(200, autoconnect)
+    QTimer.singleShot(400, open_files)
     if args.smoke_test:
         QTimer.singleShot(args.smoke_test, window.close)
 

@@ -1,0 +1,25 @@
+CANBUS Studio
+Copyright (c) 2026 Autores do CANBUS Studio. Todos os direitos reservados.
+
+Este software e a documentação associada são de propriedade de seus autores. Nenhuma licença,
+expressa ou implícita, é concedida para copiar, modificar, distribuir, sublicenciar ou vender
+cópias deste software, exceto mediante autorização prévia e por escrito dos detentores dos
+direitos autorais.
+
+O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIAS DE QUALQUER TIPO, EXPRESSAS
+OU IMPLÍCITAS, INCLUINDO, SEM LIMITAÇÃO, GARANTIAS DE COMERCIABILIDADE, ADEQUAÇÃO A UMA FINALIDADE
+ESPECÍFICA E NÃO VIOLAÇÃO. EM NENHUMA HIPÓTESE OS AUTORES SERÃO RESPONSÁVEIS POR QUAISQUER DANOS
+DECORRENTES DO USO DO SOFTWARE, INCLUSIVE DANOS A VEÍCULOS, ECUS, BANCADAS OU EQUIPAMENTOS
+CONECTADOS AO BARRAMENTO CAN.
+
+AVISO DE SEGURANÇA: a transmissão de frames, o replay de capturas e os serviços de diagnóstico UDS
+(ECU Reset, Write DID, Clear DTC, Routine Control) podem alterar o comportamento de sistemas reais.
+Utilize apenas em ambiente controlado e sob sua inteira responsabilidade.
+
+Componentes de terceiros
+------------------------
+Este produto incorpora componentes de código aberto distribuídos sob suas próprias licenças
+(entre elas LGPL-3.0, LGPL-2.1, MIT, BSD, Apache-2.0 e PSF). A lista completa, com os textos das
+licenças, encontra-se em packaging/licenses/THIRD_PARTY_LICENSES.txt (pasta "licenses" nas
+distribuições). Os termos dessas licenças prevalecem sobre este aviso no que se refere aos
+respectivos componentes, inclusive o direito de substituir as bibliotecas LGPL.
