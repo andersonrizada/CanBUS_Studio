@@ -13,7 +13,6 @@ htmlcov/
 # Build
 build/
 dist/
-src/canbus_studio/resources/icons/app.ico
 
 # Dados locais de execução
 data/
