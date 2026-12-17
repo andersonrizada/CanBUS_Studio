@@ -182,10 +182,7 @@ class FilterSet(BaseModel):
             for r in excludes:
                 if r.matches(msg, dbc):
                     return False
-            for group in include_groups:
-                if not any(r.matches(msg, dbc) for r in group):
-                    return False
-            return True
+            return all(any(r.matches(msg, dbc) for r in group) for group in include_groups)
 
         return predicate
 
