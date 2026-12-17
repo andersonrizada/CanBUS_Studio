@@ -1,0 +1,799 @@
+# CANBUS Studio
+## Product Requirements Document — PRD Técnico Completo (Edição Integral v1.0)
+
+| Atributo | Especificação |
+|---|---|
+| **Produto** | **CANBUS Studio** |
+| **Categoria** | Plataforma Desktop Completa de Monitoramento, Análise, Simulação, Decodificação DBC, ISO-TP e Diagnóstico UDS para Redes CAN Bus |
+| **Versão do documento** | 2.0 — Escopo Integral v1.0 (construção completa desde o início) |
+| **Status** | Especificação consolidada — ambiente e dependências provisionados |
+| **Plataforma-alvo** | Windows 11 x64 (compatibilidade secundária com Windows 10 x64) |
+| **Runtime & Linguagem** | Python 3.12.16 x64 (embutido na distribuição final) |
+| **Interface Gráfica** | PySide6 6.12.1 (Qt 6 Widgets) + QtAwesome 1.4.2 + PyQtGraph 0.14.0 |
+| **Motor de Comunicação** | python-can 4.6.1 (Classical CAN 2.0A/B e CAN FD) |
+| **Extensões Automotivas (v1.0)** | `cantools` (DBC/SYM/KCD/ARXML), `can-isotp` (ISO 15765-2), `udsoncan` (ISO 14229-1), `asammdf` (MF4) |
+| **Hardware** | Multi-fabricante e multi-interface (PEAK PCAN, Kvaser, Vector, IXXAT, CANable/candleLight, CANalyst-II, SLCAN, Virtual CAN) |
+| **Distribuição** | Versão Portátil (PyInstaller `onedir`) e Instalador Windows x64 (Inno Setup) com todas as bibliotecas embutidas |
+
+---
+
+# 1. Visão do Produto e Diretriz Estratégica
+
+O **CANBUS Studio** é uma aplicação desktop profissional para monitoramento, transmissão, registro, reprodução, decodificação de sinais, transporte multi-frame, análise gráfica, automação por scripts e diagnóstico automotivo sobre redes **Classical CAN** e **CAN FD**.
+
+Diferente de uma entrega fragmentada em versões mínimas, **a versão 1.0 será construída completa desde o início**, integrando na mesma plataforma coesa todos os módulos operacionais — do núcleo bruto de comunicação CAN até decodificação DBC, gráficos em tempo real, replay com proteções de segurança, transporte ISO-TP, diagnóstico UDS e scripts de automação.
+
+## 1.1 Princípio Arquitetural Inegociável
+
+Embora todos os módulos sejam entregues juntos na v1.0, **o núcleo de comunicação CAN (`core/`) permanecerá rigorosamente desacoplado das extensões automotivas (`protocols/dbc`, `protocols/isotp`, `protocols/uds`, `scripting`) e dos adaptadores de hardware (`hardware/`)**.
+
+Essa separação garante:
+- Independência total de fabricante de interface ou montadora de veículo.
+- Possibilidade de usar o software como analisador CAN genérico (industrial, robótica, automação, embarcado) ou como bancada automotiva avançada (DBC + ISO-TP + UDS).
+- Facilidade para adicionar novos adaptadores, formatos de arquivo e protocolos sem alterar o núcleo ou a interface gráfica.
+- Manutenibilidade, testabilidade unitária e isolamento de falhas entre módulos.
+
+## 1.2 Objetivos Principais (Todos no Escopo v1.0)
+
+1. **Monitoramento em tempo real** de tráfego Classical CAN e CAN FD (IDs Standard 11-bit e Extended 29-bit), com modos cronológico (*Trace*) e agrupado por ID (*Fixed/Overwrite*).
+2. **Decodificação e codificação DBC nativa** (`cantools`) com suporte a `.dbc`, `.sym`, `.kcd` e `.arxml`, exibindo sinais físicos, escalas, offsets, unidades, enumerações e sinais multiplexados diretamente no Monitor, Transmissor e Gráficos.
+3. **Transmissão manual, cíclica/periódica e orientada a sinais DBC**, sempre com validação estrita e proteções operacionais explícitas.
+4. **Suporte multi-fabricante e multi-interface** com detecção e exibição clara da matriz de capacidades e limitações de cada hardware.
+5. **Filtragem em dois níveis** (Hardware/Driver e Software), com transparência visual sobre qual nível está ativo.
+6. **Gravação profissional de sessões (CAN Logger)** em **ASC, BLF, CSV, SQLite e MF4 (ASAM MDF4)** em worker dedicado, com controle de integridade e detecção de perdas internas.
+7. **Estatísticas em tempo real e Plotagem Gráfica de Sinais** (PyQtGraph) de alta taxa de quadros.
+8. **CAN Replay (Virtual e Físico)** com controle de velocidade, recorte temporal, loop e travas de segurança obrigatórias para barramento físico.
+9. **Console ISO-TP (ISO 15765-2)** (`can-isotp`) para envio e recepção de payloads multi-frame sobre Classical CAN e CAN FD.
+10. **Diagnóstico UDS (ISO 14229-1)** (`udsoncan`) cobrindo controle de sessão, reset de ECU, leitura/escrita de DIDs, acesso de segurança (Seed/Key plugável), leitura/limpeza de DTCs, Routine Control, TesterPresent e construtor raw de requisições UDS.
+11. **Automação por Scripts Python embarcados**, permitindo sequências de teste de bancada com acesso controlado ao barramento, DBC, ISO-TP e UDS.
+12. **Empacotamento autocontido** (Portable e Instalador Windows x64) sem exigir Python instalado no computador do usuário final.
+
+## 1.3 Público-Alvo
+
+- Engenheiros e técnicos automotivos de bancada, P&D e diagnóstico avançado.
+- Desenvolvedores de hardware, firmware e sistemas embarcados.
+- Integradores de redes CAN industriais (J1939, CANopen, automação, energia, robótica).
+- Pesquisadores, laboratórios e estudantes de eletrônica automotiva e sistemas embarcados.
+
+---
+
+# 2. Identidade Visual e Diretrizes de Interface (UI/UX)
+
+O projeto possui identidade visual oficial definida em `Logos/CanbusStudio_identidade_visual.jpeg` e logotipo em alta resolução em `Logos/Canbusstudio_logo.png`.
+
+## 2.1 Paleta Oficial e Temas
+
+| Elemento | Cor (Dark Theme — Padrão) | Uso Principal |
+|---|---|---|
+| Fundo Primário (Canvas / Sidebar) | `#152232` (Deep Navy) | Barra lateral, cabeçalho, áreas estruturais |
+| Fundo Secundário (Cards / Painéis) | `#1E2C3C` / `#2E3E4E` (Slate Navy) | Containers, barra superior, painéis acopláveis |
+| Destaque Primário (Accent) | `#2E6FF2` (Electric Blue) | Botões principais, abas ativas, foco, seleção |
+| Destaque Secundário (Telemétrico) | `#22C3D6` (Cyan Tech) | Indicadores de conexão ativa, sinais FD, curvas de destaque |
+| Texto Primário | `#F1F5F9` (Branco Frio) | Títulos, valores principais, payload hex |
+| Texto Secundário / Bordas | `#B8C9D9` / `#3B4D61` (Metallic Silver) | Rótulos secundários, separadores, grades |
+| Indicador RX | `#22C3D6` / `#10B981` | Diferenciação visual imediata de frames recebidos |
+| Indicador TX | `#F59E0B` (Âmbar) | Diferenciação visual inequívoca de frames transmitidos |
+| Alerta / Erro / Perda de Frames | `#EF4444` (Vermelho) | Error frames, perda na fila, confirmações críticas (Replay/UDS Write) |
+
+- **Tema padrão:** Dark Theme profissional (baseado na identidade oficial), reduzindo fadiga visual em bancadas e oficinas.
+- **Tema alternativo:** Light Theme técnico (fundo `#F4F7FA`, texto `#152232`, acentos `#2E6FF2`), selecionável em *Settings*.
+- **Tipografia:** Fonte sem serifa limpa para UI (`Segoe UI` / `Inter`) e fonte monoespaçada obrigatória (`Consolas` / `Cascadia Mono`) para IDs hexadecimais, payloads, timestamps, PDUs ISO-TP e respostas UDS.
+- **Ícones e Assets:** O logotipo `Logos/Canbusstudio_logo.png` será convertido via `Pillow` durante o build para `.ico` multi-resolução (16x16 até 256x256) para o executável, janela principal e instalador Windows, complementado por ícones vetoriais via `QtAwesome`.
+
+---
+
+# 3. Decisões Técnicas Consolidadas
+
+| Item | Decisão Validada | Versão Instalada (`.venv`) |
+|---|---|---|
+| Linguagem & Runtime | Python x64 | `3.12.16` |
+| Interface Gráfica | PySide6 (Qt 6 Widgets) | `6.12.1` |
+| Gráficos em Tempo Real | PyQtGraph + NumPy | `0.14.0` / `2.5.5` |
+| Ícones Vetoriais / Imagens | QtAwesome + Pillow | `1.4.2` / `13.0.0` |
+| Motor de Comunicação CAN | python-can | `4.6.1` |
+| Decodificação DBC / Databases | cantools (+ bitstruct, crccheck) | `46.0.0` |
+| Transporte Multi-Frame ISO-TP | can-isotp | `2.0.7` |
+| Diagnóstico UDS | udsoncan | `1.26.1` |
+| Formato Automotivo MF4 | asammdf (+ canmatrix, pandas) | `8.8.35` |
+| Adaptadores USB / Serial (Python) | pyserial, gs-usb, pyusb, libusb-package, python-can-candle, canalystii, uptime, msgpack | Instalados e validados |
+| Integração Windows & Telemetria | pywin32, psutil | `312` / `7.2.2` |
+| Validação de Schemas / Config | pydantic | `2.14.4` |
+| Banco de Dados Local | SQLite (`sqlite3` nativo com migrações) | Embutido no Python 3.12 |
+| Testes & Qualidade | pytest, pytest-qt, pytest-cov, ruff | `9.2.0` / `4.5.0` / `7.1.0` / `0.17.8` |
+| Empacotamento Portátil | PyInstaller (`onedir` + `_internal/`) | `6.22.3` |
+| Instalador Windows x64 | Inno Setup 6 (`JRSoftware.InnoSetup`) | `6.7.3` (via build script `.iss`) |
+
+---
+
+# 4. Arquitetura Geral do Sistema
+
+A aplicação adota uma **Arquitetura em Camadas com Barramento Interno de Eventos (Event-Driven Pipeline)**, garantindo desacoplamento total entre interface gráfica, casos de uso, protocolos automotivos, núcleo CAN, hardware e persistência.
+
+## 4.1 Diagrama Lógico Completo
+
+```text
+================================================================================
+                                 CANBUS STUDIO
+================================================================================
+  PRESENTATION LAYER (PySide6 / Qt 6 Widgets + PyQtGraph)
+  +-----------+-----------+-----------+-----------+-----------+-----------+
+  | Dashboard | Connection|  Monitor  | Transmit  |  Filters  |  Logger   |
+  +-----------+-----------+-----------+-----------+-----------+-----------+
+  | Statistics|  Plotter  |  Replay   | DBC Mgr   |  ISO-TP   | UDS/Script|
+  +-----------+-----------+-----------+-----------+-----------+-----------+
+                                      | (Qt Signals / DTOs — sem lógica CAN)
+================================================================================
+  APPLICATION LAYER (Services — Casos de Uso Independentes da UI)
+  +-------------+------------+--------------+-----------+------------+
+  | Connection  |  Monitor   | Transmission |  Filter   |  Logging   |
+  |  Service    |  Service   |   Service    |  Service  |  Service   |
+  +-------------+------------+--------------+-----------+------------+
+  | Statistics  |  Replay    |     DBC      |  ISO-TP   |    UDS /   |
+  |  Service    |  Service   |   Service    |  Service  |  Scripting |
+  +-------------+------------+--------------+-----------+------------+
+         |                                           |
+         |                      +--------------------+--------------------+
+         |                      |  PROTOCOL & AUTOMOTIVE EXTENSIONS LAYER |
+         |                      |  +----------+  +---------+  +--------+  |
+         |                      |  | cantools |  |can-isotp|  |udsoncan|  |
+         |                      |  |DBC Engine|  | ISO-TP  |  |  UDS   |  |
+         |                      |  +----------+  +---------+  +--------+  |
+         |                      +--------------------+--------------------+
+         |                                           |
+================================================================================
+  CORE LAYER (Núcleo CAN Agnóstico — Zero Dependência de Qt ou Automotivo)
+  +------------+---------------+-----------------+-------------+----------+
+  | CANMessage | CANConfig     | CANCapabilities | CANEventBus | CANError |
+  | CANFilter  | BoundedQueue  | BusDispatcher   | CANInterface| Metrics  |
+  +------------+---------------+-----------------+-------------+----------+
+                                      | (python-can BusABC / Notifier)
+================================================================================
+  HARDWARE ADAPTER LAYER (Multi-Fabricante & Capability Matrix)
+  +------+--------+--------+-------+------------------+------------+-------+
+  | PCAN | Kvaser | Vector | IXXAT | CANable/candle   | CANalyst-II| SLCAN |
+  +------+--------+--------+-------+------------------+------------+-------+
+  |                     Virtual CAN + Traffic Simulator                    |
+  +------------------------------------------------------------------------+
+                                      |
+================================================================================
+  INFRASTRUCTURE LAYER (Persistência, Arquivos e Diagnóstico Interno)
+  +--------------+----------------+------------------+---------------------+
+  | SQLite DB &  | Config Storage | File Formats     | Internal App Logger |
+  | Migrations   | (AppData/Port) | ASC/BLF/CSV/MF4  | (RotatingFileHandler|
+  +--------------+----------------+------------------+---------------------+
+```
+
+## 4.2 Responsabilidades por Camada
+
+### A. Presentation Layer (`ui/`)
+- Exclusivamente responsável pela renderização, formulários, tabelas virtuais de alta performance (`QAbstractTableModel` / `QAbstractItemModel`), gráficos (`PyQtGraph`) e interações do usuário.
+- **Proibido** executar `bus.recv()`, `bus.send()`, leitura de arquivos grandes ou chamadas bloqueantes de UDS/ISO-TP na thread principal do Qt.
+- Recebe atualizações em lotes (*batched updates*) via sinais Qt emitidos a partir de filas controladas.
+
+### B. Application Layer (`services/`)
+- Orquestra os casos de uso sem depender de widgets do PySide6:
+  - `ConnectionService` — ciclo de vida da conexão, descoberta de canais, perfis e estado do barramento.
+  - `MonitorService` — buffering, agregação *Trace/Fixed*, correlação com DBC e cálculo de `Δt`.
+  - `TransmissionService` — envio manual, validação estrita, escalonamento de mensagens cíclicas/periódicas e cancelamento seguro na desconexão.
+  - `FilterService` — separação e sincronização de filtros de Hardware/Driver e filtros de Software.
+  - `LoggingService` — controle de sessões de gravação, estatísticas de fila/perdas e exportação multi-formato.
+  - `StatisticsService` — métricas por barramento e por ID (frequência, carga estimada, min/avg/max `Δt`, erros).
+  - `ReplayService` — leitura de capturas, agendamento temporal, controle de velocidade e trava de segurança para hardware físico.
+  - `DbcService` — gestão de múltiplos arquivos DBC/SYM/KCD/ARXML, cache de lookup por ID, decodificação e codificação de sinais.
+  - `IsoTpService` — gerenciamento de canais ISO-TP ativos sobre o barramento conectado.
+  - `UdsService` — sessões UDS, catálogo de DIDs, provedores de Security Access, leitura/tradução de DTCs e TesterPresent periódico.
+  - `ScriptingService` — execução isolada de scripts Python do usuário sobre uma API segura e controlada.
+
+### C. Protocol & Automotive Extensions Layer (`protocols/`)
+- Encapsula `cantools`, `can-isotp` e `udsoncan` atrás de interfaces internas limpas.
+- Se um protocolo estiver inativo ou nenhum DBC estiver carregado, seu custo de CPU no pipeline principal é próximo de zero (zero overhead obrigatório no núcleo CAN).
+
+### D. Core Layer (`core/`)
+- Define o modelo canônico interno (`CANMessage`, `CANConfiguration`, `CANCapabilities`, `CANFilter`, `CANEvent`, `CANError`, `BusStatus`, `DropCounter`).
+- Normaliza diferenças entre fabricantes (timestamps, flags `is_fd`, `bitrate_switch`, `error_state_indicator`, `is_error_frame`, `is_remote_frame`, `is_rx`).
+- Implementa o `BusDispatcher` com filas limitadas (`Bounded Queue`) e assinatura independente para consumidores (Monitor, Logger, Statistics, Plotter, ISO-TP).
+
+### E. Hardware Adapter Layer (`hardware/`)
+- Usa os backends nativos do `python-can` e wrappers instalados (`gs_usb`, `candle`, `canalystii`, `serial`, `pcan`, `kvaser`, `vector`, `ixxat`, `virtual`, `udp_multicast`).
+- Evita duplicação de código: cada adaptador concentra descoberta de canais, validação de parâmetros específicos, detecção de driver/DLL ausente no Windows e tradução de erros técnicos em orientações acionáveis para o usuário.
+
+### F. Infrastructure Layer (`infrastructure/`)
+- Persistência em SQLite com esquema versionado e migrações automáticas.
+- Detecção automática de modo **Portable** vs **Installed** para definição do diretório de dados do usuário (`%LOCALAPPDATA%\CANBUS-Studio` na versão instalada ou `./data` configurável na portátil, respeitando permissões de escrita).
+- Leitores e gravadores unificados para ASC, BLF, CSV, SQLite e MF4.
+- Log interno rotativo da aplicação (`app.log`) para suporte técnico e auditoria de falhas.
+
+---
+
+# 5. Estrutura de Diretórios do Projeto
+
+```text
+CanBUS_Studio/
+│
+├── Logos/                                  # Identidade visual oficial (já existente)
+│   ├── CanbusStudio_identidade_visual.jpeg
+│   └── Canbusstudio_logo.png
+│
+├── src/
+│   └── canbus_studio/
+│       ├── __init__.py
+│       ├── __version__.py
+│       ├── main.py                         # Ponto de entrada (GUI + inicialização segura)
+│       │
+│       ├── app/
+│       │   ├── application.py              # Container DI / ciclo de vida da aplicação
+│       │   ├── bootstrap.py                # Paths Portable vs Installed, logging, migrações
+│       │   └── settings.py                 # Preferências tipadas (Pydantic)
+│       │
+│       ├── core/
+│       │   ├── message.py                  # CANMessage canônico (Classical & FD)
+│       │   ├── configuration.py            # CANConfiguration (bitrates, FD, timing, listen-only)
+│       │   ├── capabilities.py             # CANCapabilities & CapabilityState (Supported/Unsupported/Unknown)
+│       │   ├── filters.py                  # Definições de filtros HW e SW
+│       │   ├── dispatcher.py               # BusDispatcher com filas bounded e contagem de perdas
+│       │   ├── events.py                   # Eventos internos do sistema
+│       │   ├── exceptions.py               # Hierarquia de erros traduzíveis para UI
+│       │   └── interfaces.py               # Contratos abstratos (Protocol / ABC)
+│       │
+│       ├── hardware/
+│       │   ├── adapter_manager.py          # Orquestração de adaptadores e conexão
+│       │   ├── backend_registry.py         # Registro dinâmico de backends suportados
+│       │   ├── capability_detector.py      # Matriz estática + consulta dinâmica no backend
+│       │   ├── driver_checker.py           # Verificação de DLLs proprietárias no Windows
+│       │   └── adapters/
+│       │       ├── base.py
+│       │       ├── pcan.py                 # PEAK PCAN (PCANBasic.dll)
+│       │       ├── kvaser.py               # Kvaser (canlib32.dll)
+│       │       ├── vector.py               # Vector XL (vxlapi64.dll)
+│       │       ├── ixxat.py                # IXXAT VCI (vcinpl2.dll)
+│       │       ├── candlelight.py          # CANable / candleLight (candle + gs_usb)
+│       │       ├── canalyst.py             # CANalyst-II (canalystii + libusb)
+│       │       ├── slcan.py                # Serial SLCAN (pyserial)
+│       │       └── virtual.py              # Virtual CAN + Gerador de tráfego simulado
+│       │
+│       ├── protocols/
+│       │   ├── dbc/
+│       │   │   ├── manager.py              # Carregamento multi-arquivo (cantools)
+│       │   │   ├── decoder.py              # Decodificação rápida em tempo real + cache por ID
+│       │   │   └── encoder.py              # Codificação de sinais físicos -> payload CAN/FD
+│       │   ├── isotp/
+│       │   │   ├── channel.py              # Wrapper can-isotp (Classical & FD, addressing modes)
+│       │   │   └── config.py               # Parâmetros ISO 15765-2 (BS, STmin, padding, tx/rx)
+│       │   └── uds/
+│       │       ├── client.py               # Wrapper udsoncan sobre IsoTpChannel
+│       │       ├── dtc_decoder.py          # Decodificação ISO 14229 (P/C/B/U + status bits)
+│       │       ├── did_catalog.py          # Catálogo padrão + DIDs customizados
+│       │       └── security_provider.py    # Interface plugável para algoritmos Seed -> Key
+│       │
+│       ├── scripting/
+│       │   ├── engine.py                   # Executor isolado em thread worker com stop/timeout
+│       │   ├── api.py                      # SDK interno exposto aos scripts (bus, dbc, isotp, uds)
+│       │   └── templates/                  # Scripts de exemplo (bancada, varredura, teste FD)
+│       │
+│       ├── services/
+│       │   ├── connection_service.py
+│       │   ├── monitor_service.py
+│       │   ├── transmission_service.py
+│       │   ├── filter_service.py
+│       │   ├── logging_service.py
+│       │   ├── statistics_service.py
+│       │   ├── replay_service.py
+│       │   ├── dbc_service.py
+│       │   ├── isotp_service.py
+│       │   ├── uds_service.py
+│       │   └── scripting_service.py
+│       │
+│       ├── infrastructure/
+│       │   ├── database/
+│       │   │   ├── connection.py           # Pool/conexão SQLite segura
+│       │   │   ├── migrations.py           # Migrações versionadas do schema
+│       │   │   └── repositories.py         # Settings, HardwareProfiles, Sessions, TxHistory, DBC, UDS
+│       │   ├── file_formats/
+│       │   │   ├── asc_handler.py
+│       │   │   ├── blf_handler.py
+│       │   │   ├── csv_handler.py
+│       │   │   ├── sqlite_log_handler.py
+│       │   │   └── mf4_handler.py          # Exportação/leitura ASAM MDF4 (asammdf)
+│       │   ├── logging/
+│       │   │   └── app_logger.py           # Log estruturado interno rotativo
+│       │   └── storage/
+│       │       └── paths.py                # Resolução de diretórios Portable vs Installer
+│       │
+│       ├── ui/
+│       │   ├── main_window.py              # Navegação lateral + dockable panels + status bar
+│       │   ├── theme.py                    # QSS Dark/Light oficial (identidade CANBUS Studio)
+│       │   ├── dashboard/
+│       │   ├── connection/
+│       │   ├── monitor/                    # Modelos Qt virtuais (Trace/Fixed + DBC inline tree)
+│       │   ├── transmit/                   # Raw + DBC Encoder + Cyclic Scheduler
+│       │   ├── filters/                    # Editor visual de filtros HW e SW
+│       │   ├── logger/                     # Controle de gravação, saúde da fila e sessões
+│       │   ├── statistics/                 # Estatísticas por barramento e por ID
+│       │   ├── plotter/                    # Gráficos em tempo real (PyQtGraph)
+│       │   ├── replay/                     # Player de logs + confirmação física de segurança
+│       │   ├── dbc/                        # Inspetor de DBC (ECUs, Mensagens, Sinais, Enums)
+│       │   ├── isotp/                      # Console multi-frame ISO 15765-2
+│       │   ├── uds/                        # Painel de serviços UDS (0x10..0x3E, DTCs, DIDs)
+│       │   ├── scripting/                  # Editor de código com syntax highlight + console
+│       │   ├── settings/                   # Preferências, tema, desempenho, caminhos, licenças
+│       │   └── widgets/                    # Componentes reutilizáveis (HexLineEdit, Badges, etc.)
+│       │
+│       └── resources/
+│           ├── icons/                      # App .ico e ícones customizados
+│           ├── styles/                     # Folhas de estilo QSS (dark.qss, light.qss)
+│           └── images/                     # Logo, splash screen e identidade visual
+│
+├── tests/
+│   ├── unit/                               # Core, filtros, validações, DBC, ISO-TP, UDS mock, DB
+│   ├── integration/                        # Pipeline completo sobre Virtual CAN (Classical & FD)
+│   ├── ui/                                 # Testes automatizados de telas com pytest-qt
+│   ├── hardware/                           # Suíte opcional para bancada física (marcada @pytest.mark.hardware)
+│   └── performance/                        # Benchmarks de vazão, fila, CPU, memória e FPS
+│
+├── scripts/
+│   ├── generate_icons.py                   # Converte Logos/Canbusstudio_logo.png -> app.ico + assets
+│   ├── build_portable.ps1                  # Gera distribuição portátil (PyInstaller)
+│   └── build_installer.ps1                 # Compila instalador Windows x64 (Inno Setup)
+│
+├── packaging/
+│   ├── pyinstaller/
+│   │   └── canbus_studio.spec              # Spec completo com hidden imports e DLLs (libusb etc.)
+│   ├── inno/
+│   │   └── canbus_studio.iss               # Script Inno Setup (atalhos, desinstalador, ícones)
+│   └── licenses/
+│       └── THIRD_PARTY_LICENSES.txt        # Inventário consolidado de licenças open-source
+│
+├── pyproject.toml                          # Metadados do projeto, ruff, pytest e dependências
+├── requirements.txt                        # Dependências congeladas e validadas (.venv)
+├── README.prd                              # Este documento (PRD Técnico Completo v1.0)
+└── LICENSE
+```
+
+---
+
+# 6. Especificação Detalhada dos Módulos Funcionais (Todos em v1.0)
+
+## 6.1 Dashboard
+
+Tela de visão executiva e controle rápido da bancada:
+- **Cartão de Conexão:** Estado atual (Desconectado / Conectado / Erro / Listen-Only), fabricante/modelo detectado, canal, backend, protocolo (Classical CAN ou CAN FD), bitrate nominal e data bitrate.
+- **Métricas ao Vivo:** Total RX, total TX, taxa instantânea (msg/s), estimativa de carga de barramento (%), frames de erro detectados e indicador de saúde da fila (0 perdas / alerta de descarte).
+- **Status dos Módulos Ativos:** Gravação em andamento (arquivo, duração, tamanho), banco(s) DBC carregado(s), transmissões cíclicas ativas, sessão ISO-TP/UDS ativa, script em execução.
+- **Atalhos Rápidos:** Conectar último perfil, Iniciar Virtual CAN (com simulador de tráfego), Carregar DBC, Iniciar Gravação, Abrir Monitor, Abrir UDS.
+
+## 6.2 Connection Manager & Matriz de Hardware
+
+- Listagem dinâmica de backends disponíveis e varredura de canais conectados (incluindo portas COM para SLCAN, dispositivos USB candleLight/CANalyst-II, canais PCAN/Kvaser/Vector/IXXAT quando DLLs presentes).
+- Seleção de protocolo: **Classical CAN** ou **CAN FD**.
+- Configuração de **Bitrate Nominal** (presets: 10k, 20k, 50k, 100k, 125k, 250k, 500k, 800k, 1M + customizado) e **Data Bitrate FD** (presets: 1M, 2M, 4M, 5M, 8M + customizado), além de parâmetros avançados de *bit timing* (sample point / TSEG1 / TSEG2 / SJW quando suportado pelo backend).
+- Seleção de modo **Listen-Only (Silent)** quando suportado — com aviso explícito caso o hardware não suporte ou o status seja desconhecido.
+- **Painel de Capacidades do Hardware:** Exibe de forma inequívoca para a interface selecionada o status de cada recurso (`Suportado`, `Não suportado`, `Não identificado`) e detecta automaticamente se a DLL proprietária do fabricante está instalada no Windows, exibindo instrução clara em caso de ausência.
+- **Perfis de Conexão Salvos:** Salvar, editar, duplicar e carregar perfis no SQLite.
+- **Virtual CAN com Simulador Embutido:** Permite conectar imediatamente sem hardware físico e opcionalmente injetar tráfego simulado (Classical CAN e CAN FD, inclusive com mensagens compatíveis com DBC de exemplo) para demonstração, desenvolvimento e validação.
+
+## 6.3 CAN Monitor (Raw + Decodificação DBC em Tempo Real)
+
+Módulo central de inspeção com dois modos alternáveis sem perda de dados:
+1. **Modo Trace (Cronológico):** Lista sequencial com buffer circular configurável (ex.: 100.000 a 1.000.000 frames em memória), rolagem automática opcional (*Auto-Scroll*) e busca rápida.
+2. **Modo Fixed / Overwrite (Agrupado por ID):** Uma linha fixa por `(Bus, ID, Format)` mostrando último payload, contagem total, período (`Δt` em ms), frequência (Hz), **destaque visual temporário nos bytes alterados (*Byte Diff Highlight*)** e **expansão hierárquica dos sinais DBC decodificados ao vivo**.
+
+**Colunas do Monitor:**
+
+| Campo | Descrição |
+|---|---|
+| `#` / Timestamp | Horário absoluto ou relativo à conexão (precisão em µs/ms) |
+| `Δt (ms)` | Intervalo desde o frame anterior do mesmo ID |
+| Direction | Badge visual `RX` ou `TX` |
+| ID | Identificador em Hexadecimal (com opção Decimal) |
+| Format | `STD` (11-bit) ou `EXT` (29-bit) |
+| Type | `DATA`, `RTR` (Remote) ou `ERR` (Error Frame) |
+| DLC / Len | Comprimento dos dados (0–8 Classical; 0–64 CAN FD) |
+| Data (Hex) | Payload hexadecimal espaçado por byte (com visualização ASCII opcional) |
+| Flags | Badges para `FD`, `BRS` (Bit Rate Switch), `ESI` (Error State Indicator) |
+| Bus | Canal / interface de origem |
+| Message / Signals (DBC) | Nome da mensagem e resumo dos sinais decodificados quando houver DBC correspondente |
+
+**Operações obrigatórias:**
+- **Pausar/Retomar visualização** sem interromper recepção física, logger, estatísticas, plotter ou ISO-TP.
+- Limpar tabela, filtrar instantaneamente por busca textual (ID ou nome DBC), ordenar colunas, selecionar múltiplas linhas e copiar em formato texto/CSV/hex.
+- Painel lateral/inferior de **Detalhes do Frame Selecionado** exibindo representação binária (bits), hexadecimal, ASCII e tabela completa dos sinais DBC decodificados.
+
+## 6.4 CAN Transmit (Manual, Cíclica/Periódica e Codificação DBC)
+
+- **Segurança por padrão:** A aplicação inicia em modo somente monitoramento; o módulo de transmissão exige conexão ativa fora de *Listen-Only* e ação explícita do usuário para enviar ou ativar transmissões cíclicas.
+- **Modo Raw (Hexadecimal):**
+  - Campos: CAN ID (Hex), Standard/Extended, Classical CAN / CAN FD, RTR (quando Classical), DLC/Tamanho, Payload hexadecimal, flags `FD` e `BRS`.
+  - Validação em tempo real bloqueando envio inválido:
+    - Standard ID: `0x000` a `0x7FF`
+    - Extended ID: `0x00000000` a `0x1FFFFFFF`
+    - Classical CAN: `0` a `8` bytes
+    - CAN FD: comprimentos válidos CAN FD (`0..8, 12, 16, 20, 24, 32, 48, 64` bytes, com preenchimento opcional configurável)
+    - `BRS` somente habilitável quando `is_fd = True` e a conexão estiver em modo CAN FD.
+- **Modo DBC (Codificação por Sinais):**
+  - Usuário seleciona qualquer mensagem do(s) DBC(s) carregado(s), ajusta os valores físicos (sliders, spinboxes ou combos para enumerações) e o `cantools` gera e valida o payload automaticamente antes do envio.
+- **Transmissão Cíclica / Periódica:**
+  - Grade de mensagens programadas com período configurável em ms (ex.: 10 ms a 60.000 ms), contador de envios, ativação/desativação individual, botão global **STOP ALL TX** e **cancelamento automático obrigatório em caso de desconexão ou erro crítico de barramento**.
+- **Presets & Histórico:** Salvar listas de transmissão (presets) no SQLite e consultar histórico de transmissões com resultado (`OK` / `Erro`).
+
+## 6.5 Filters (Hardware/Driver vs Software)
+
+- **Tipos de filtro suportados:**
+  - Por CAN ID exato ou lista de IDs (Whitelist / Blacklist).
+  - Por intervalo de IDs (`ID_min` .. `ID_max`).
+  - Por máscara (`can_id` + `can_mask`, com visualização dos bits mascarados).
+  - Por formato (`Standard` / `Extended`).
+  - Por direção (`RX` / `TX`).
+  - Por tipo (`Data` / `Remote` / `Error`) e protocolo (`Classical` / `FD`).
+  - Por conteúdo de payload (offset de byte + valor/máscara).
+  - Por nome de mensagem ou ECU definida no DBC.
+- **Transparência arquitetural:** Distinção visual clara entre:
+  1. **Filtro de Hardware / Driver** (aplicado via `bus.set_filters()` quando suportado pelo adaptador — reduz tráfego antes de chegar ao Python).
+  2. **Filtro de Software** (aplicado no `FilterService` para visualização e/ou gravação seletiva).
+- Indicador permanente na barra de status sempre que filtros estiverem ativos, evitando que o usuário ache erroneamente que o barramento está silencioso.
+
+## 6.6 CAN Logger (Gravação Multi-Formato com Garantia de Integridade)
+
+- **Formatos suportados na v1.0:**
+  - **ASC** (Vector ASCII — leitura e escrita via `python-can`)
+  - **BLF** (Vector Binary Logging Format — leitura e escrita via `python-can`, compacto e padrão de mercado)
+  - **CSV** (Tabular com timestamp, direção, ID, formato, DLC, payload hex, flags FD/BRS e opção de colunas de sinais DBC)
+  - **SQLite** (Sessões estruturadas consultáveis e indexadas)
+  - **MF4 / ASAM MDF4** (Exportação/conversão automotiva via `asammdf`, padrão de ferramentas profissionais como CANape/INCA)
+- **Funcionalidades:**
+  - Iniciar, pausar (registrando marcador de pausa nos metadados quando seguro) e encerrar gravação.
+  - Seleção de diretório, nome de sessão e padrão automático de nomenclatura com timestamp.
+  - Registro completo de metadados no SQLite (data/hora, interface, protocolo, bitrates, DBC associado, contadores RX/TX e `dropped_messages`).
+  - Opção de divisão automática de arquivo (*file splitting*) por tamanho ou tempo para capturas de longa duração.
+- **Integridade da Captura:**
+  - Executa em worker dedicado com fila limitada (`Bounded Queue`) independente da UI.
+  - Monitora ocupação da fila e contabiliza descartes internos (`dropped_messages`).
+  - **Regra explícita:** Uma captura com `dropped_messages > 0` é marcada com status `PARTIAL_DROPPED` (nunca como `COMPLETE`), com alerta visual imediato ao usuário.
+
+## 6.7 Statistics & Live Signal Plotter (CAN Analyzer)
+
+### Estatísticas da Comunicação
+- Contadores globais: RX total, TX total, msg/s (atual e pico), frames de erro, ocupação das filas internas, mensagens descartadas.
+- Estimativa de **Bus Load (%)** considerando bitrate nominal, data bitrate (quando FD+BRS) e overhead de quadro/bit-stuffing.
+- Tabela estatística por CAN ID: nome DBC, total de ocorrências, participação (%), período `Δt` mínimo / médio / máximo (ms), frequência (Hz) e último timestamp.
+
+### Gráficos em Tempo Real (`PyQtGraph`)
+- Seleção de múltiplos sinais DBC (ou bytes/palavras raw extraídas manualmente de qualquer ID) para plotagem simultânea em tempo real com alta taxa de quadros.
+- Suporte a múltiplos eixos/subgráficos, cores distintas, legenda interativa, pausa/retomada, zoom/pan com mouse, cursores de medição (`Δt` e `Δy`), janela deslizante configurável (ex.: últimos 10s, 30s, 60s, 5min).
+- Exportação de imagem (PNG) e série temporal (CSV).
+
+## 6.8 CAN Replay (Virtual e Físico com Travas de Segurança)
+
+- Carregamento de arquivos `.asc`, `.blf`, `.csv` e sessões `.sqlite` (com pré-visualização de duração, número total de frames, IDs presentes e protocolos Classical/FD).
+- Controles: Play, Pause, Stop, barra de progresso (*seek*), seleção de intervalo temporal (início/fim), modo Loop, filtro de IDs para reprodução e controle de velocidade (`0.25x`, `0.5x`, `1.0x`, `2.0x`, `5.0x`, `Máxima`).
+- **Modo Virtual:** Reprodução direta sobre o barramento Virtual CAN (ou redirecionamento para o pipeline local para análise offline com DBC e Plotter).
+- **Modo Físico (Proteções Obrigatórias):**
+  - Exige interface física conectada fora de *Listen-Only*.
+  - Bloqueio prévio por **diálogo de confirmação explícita de segurança**, exibindo alerta de risco operacional, interface de destino, quantidade de frames e lista de IDs que serão injetados no barramento.
+  - Botão de parada imediata (*Emergency Stop*) sempre acessível e interrupção automática em caso de erro de barramento ou desconexão.
+
+## 6.9 DBC Manager & Signal Decoder (`cantools`)
+
+- Gerenciamento de múltiplos arquivos de banco de dados de sinais por sessão (`.dbc`, `.sym`, `.kcd`, `.arxml`), com ativação/desativação individual e resolução de conflitos de ID.
+- Inspetor navegável em árvore: **Arquivos → Nós (ECUs) → Mensagens (ID, Ext/Std, DLC, Cycle Time, Sender) → Sinais (Start bit, Length, Byte Order Intel/Motorola, Signed/Unsigned, Factor, Offset, Min, Max, Unit, Multiplexing, Value Table / Enums)**.
+- Mapa visual de layout de bits (matriz 8×8 para Classical CAN ou expandida para CAN FD) destacando exatamente quais bits cada sinal ocupa na mensagem.
+- Validação e relatório legível de erros/avisos de sintaxe ao importar arquivos DBC imperfeitos.
+- Associação persistida no SQLite (recarrega automaticamente os DBCs favoritos ou do perfil se configurado).
+
+## 6.10 ISO-TP Console (`can-isotp` — ISO 15765-2)
+
+- Envio e recepção de mensagens multi-frame maiores que 8 bytes (Classical CAN) ou 64 bytes (CAN FD), operando de forma coordenada sobre o barramento ativo.
+- **Configurações expostas na UI:**
+  - Modo de endereçamento: `Normal 11-bit`, `Normal 29-bit`, `Normal Fixed 29-bit`, `Extended 11-bit`, `Extended 29-bit`, `Mixed 11-bit`, `Mixed 29-bit`.
+  - TX ID, RX ID, Target Address (TA), Source Address (SA), Address Extension (AE).
+  - Parâmetros de fluxo: `Block Size (BS)`, `STmin`, `TX Padding` (ex.: `0xAA` ou `0x55` ou desabilitado), timeouts (`N_As`, `N_Ar`, `N_Bs`, `N_Cr`).
+  - Suporte completo a **CAN FD** (`can_fd=True`, `tx_data_length` 8..64, `bitrate_switch`).
+- **Interface do Console:**
+  - Envio de payload arbitrário em hexadecimal (com validação e visualização do tamanho em bytes).
+  - Histórico cronológico de PDUs transmitidas e recebidas (Hex + ASCII), indicando sucesso, Flow Control ou erro de transporte (timeout, sequência inválida, overflow).
+
+## 6.11 UDS Diagnostics (`udsoncan` — ISO 14229-1)
+
+Cliente de diagnóstico UDS completo rodando sobre o `IsoTpService`:
+- **Perfis de ECU:** Configuração salva no SQLite (nome da ECU, parâmetros ISO-TP TX/RX, modo FD, timeouts `P2` / `P2*`, suporte a functional addressing `0x7DF` / `0x18DB33F1`).
+- **Serviços UDS disponíveis na UI:**
+  1. **`0x10` Diagnostic Session Control:** Default (`0x01`), Programming (`0x02`), Extended (`0x03`) e sessões customizadas.
+  2. **`0x11` ECU Reset:** Hard Reset (`0x01`), Key Off/On (`0x02`), Soft Reset (`0x03`) — exige confirmação.
+  3. **`0x22` Read Data By Identifier (DID):** Leitura individual ou em lote (ex.: VIN `0xF190`, Part Number `0xF187`, Software Version `0xF195`, além de catálogo editável de DIDs com codecs configuráveis: ASCII, Hex, uint8/16/32, float, struct).
+  4. **`0x2E` Write Data By Identifier:** Escrita de DID com diálogo de confirmação explícita.
+  5. **`0x27` Security Access:** Request Seed (nível configurável), exibição do Seed, envio manual de Key ou cálculo automático via **provedor/script Python Seed→Key** fornecido pelo usuário.
+  6. **`0x19` Read DTC Information:** Leitura por status mask (`0x02`), contagem (`0x01`), snapshot (`0x04`) e extended data (`0x06`), com tradução automática para código padrão (`Pxxxx`, `Cxxxx`, `Bxxxx`, `Uxxxx`) e detalhamento dos 8 bits de status ISO 14229 (*testFailed*, *pendingDTC*, *confirmedDTC*, *warningIndicatorRequested*, etc.).
+  7. **`0x14` Clear Diagnostic Information:** Limpeza de DTCs (grupo `0xFFFFFF` ou específico) com confirmação obrigatória.
+  8. **`0x31` Routine Control:** Start (`0x01`), Stop (`0x02`), Request Results (`0x03`) com Routine ID e option record em hex.
+  9. **`0x3E` Tester Present:** Envio manual ou manter sessão viva periodicamente em background (com supressão opcional de resposta positiva `0x80`).
+  10. **Raw UDS Request Builder:** Envio de qualquer serviço/subfunção/dados personalizados, com decodificação automática de **NRC (Negative Response Codes)** em linguagem clara (ex.: `0x22 ConditionsNotCorrect`, `0x33 SecurityAccessDenied`, `0x78 ResponsePending`).
+- **Proteção Operacional:** Operações que alteram estado da ECU (`0x11`, `0x14`, `0x2E`, `0x31`) exibem confirmação clara e registram auditoria completa no log de diagnóstico.
+
+## 6.12 Scripting & Automação Integrada
+
+- Editor integrado (com realce de sintaxe via `Pygments`/QSyntaxHighlighter) para criação, abertura, salvamento e execução de scripts Python de automação.
+- **API Interna Controlada (`canbus`):** Expõe métodos limpos para enviar frames, aguardar frames/IDs com timeout, ler/codificar sinais DBC, enviar PDUs ISO-TP, chamar serviços UDS e registrar logs no console.
+- **Isolamento:** Executa em worker dedicado com botão de cancelamento imediato (`Stop`), captura de `stdout`/`stderr` em tempo real no console da tela e interrupção segura caso o barramento seja desconectado.
+- Inclui scripts de exemplo prontos (ex.: *Simulador de RPM/Temperatura*, *Varredura de DIDs UDS*, *Teste de Loopback CAN FD*).
+
+---
+
+# 7. Requisitos Funcionais Consolidados (Escopo v1.0 Completo)
+
+| ID | Módulo | Requisito Funcional | Prioridade |
+|---|---|---|---|
+| RF-001 | Distribuição | Iniciar a aplicação no Windows 11 x64 sem exigir Python instalado no computador de destino | Alta |
+| RF-002 | UI | Apresentar interface gráfica PySide6 (Qt 6) seguindo a identidade visual oficial (Dark/Light) | Alta |
+| RF-003 | Conexão | Listar backends CAN disponíveis e descobrir canais ativos quando suportado pelo backend | Alta |
+| RF-004 | Conexão | Permitir selecionar fabricante, canal e salvar/carregar perfis de conexão no SQLite | Alta |
+| RF-005 | Conexão | Configurar bitrate nominal, modo Classical CAN, modo CAN FD e data bitrate FD | Alta |
+| RF-006 | Conexão | Exibir a matriz de capacidades (`Suportado`, `Não suportado`, `Não identificado`) e verificar ausência de DLLs proprietárias | Alta |
+| RF-007 | Conexão | Disponibilizar interface Virtual CAN integrada com gerador opcional de tráfego simulado | Alta |
+| RF-008 | Conexão | Conectar e desconectar de forma assíncrona sem bloquear a interface gráfica | Alta |
+| RF-009 | Monitor | Receber e exibir mensagens Classical CAN e CAN FD em tempo real (IDs Standard e Extended) | Alta |
+| RF-010 | Monitor | Diferenciar visualmente RX/TX, tipos Data/Remote/Error e flags FD/BRS/ESI | Alta |
+| RF-011 | Monitor | Alternar entre modo Trace (cronológico) e modo Fixed/Overwrite (agrupado por ID com `Δt` e destaque de bytes alterados) | Alta |
+| RF-012 | Monitor | Exibir decodificação DBC inline no Monitor e painel de detalhes binário/hex/ASCII/sinais | Alta |
+| RF-013 | Monitor | Pausar/retomar visualização mantendo recepção, gravação, estatísticas e protocolos ativos | Alta |
+| RF-014 | Monitor | Pesquisar, ordenar, selecionar e copiar mensagens (texto/CSV/hex) | Alta |
+| RF-015 | Transmissão | Iniciar em modo somente monitoramento e exigir ação explícita para transmissões | Alta |
+| RF-016 | Transmissão | Transmitir frames manualmente (Raw Hex) em Classical CAN e CAN FD com validação estrita de ID, DLC, payload e flags | Alta |
+| RF-017 | Transmissão | Codificar e transmitir mensagens a partir de valores físicos de sinais DBC | Alta |
+| RF-018 | Transmissão | Agendar transmissões cíclicas/periódicas com controle individual, botão Stop All e cancelamento automático ao desconectar | Alta |
+| RF-019 | Transmissão | Salvar presets de transmissão e registrar histórico no SQLite | Média |
+| RF-020 | Filtros | Aplicar filtros por ID, lista, intervalo, máscara, formato, direção, conteúdo e mensagem DBC | Alta |
+| RF-021 | Filtros | Distinguir explicitamente filtros de Hardware/Driver e filtros de Software, com indicador visual permanente quando ativos | Alta |
+| RF-022 | Logger | Gravar sessões de comunicação em worker independente nos formatos ASC, BLF, CSV, SQLite e MF4 | Alta |
+| RF-023 | Logger | Registrar metadados completos da sessão e marcar capturas com perdas internas detectadas como incompletas (`PARTIAL_DROPPED`) | Alta |
+| RF-024 | Estatísticas | Exibir contadores RX/TX, msg/s, bus load estimado (%), estatísticas por ID (`Δt` min/avg/max, Hz), error frames e queue drops | Alta |
+| RF-025 | Plotter | Plotar múltiplos sinais DBC (ou bytes raw) em tempo real via PyQtGraph com zoom, cursores, pausa e exportação PNG/CSV | Alta |
+| RF-026 | Replay | Abrir arquivos ASC, BLF, CSV e SQLite e reproduzir com controle de velocidade, intervalo, loop e filtro de IDs | Alta |
+| RF-027 | Replay | Reproduzir em barramento virtual livremente e exigir diálogo de confirmação de segurança + Stop imediato para reprodução em hardware físico | Alta |
+| RF-028 | DBC | Carregar e inspecionar múltiplos arquivos `.dbc`, `.sym`, `.kcd` e `.arxml` (ECUs, mensagens, sinais, layout de bits, enumerações) | Alta |
+| RF-029 | ISO-TP | Configurar parâmetros ISO 15765-2 (endereçamento, TX/RX IDs, BS, STmin, padding, CAN FD) e enviar/receber PDUs multi-frame | Alta |
+| RF-030 | UDS | Executar serviços UDS (`0x10`, `0x11`, `0x22`, `0x2E`, `0x27`, `0x19`, `0x14`, `0x31`, `0x3E` e Raw Request) sobre ISO-TP | Alta |
+| RF-031 | UDS | Decodificar DTCs ISO 14229 (P/C/B/U + status bits), traduzir NRCs e suportar catálogo de DIDs + provedor plugável Seed→Key | Alta |
+| RF-032 | UDS | Exigir confirmação explícita em operações críticas de escrita/reset/limpeza na ECU | Alta |
+| RF-033 | Scripting | Editar, salvar e executar scripts Python de automação em thread isolada com acesso à API interna e botão Stop | Média |
+| RF-034 | Persistência | Persistir preferências, perfis de hardware, histórico, presets, DBCs e perfis UDS em SQLite local | Alta |
+| RF-035 | Distribuição | Gerar distribuição Portátil (`CANBUS-Studio-Portable`) e Instalador Windows x64 (`CANBUS-Studio-Setup.exe`) com todas as bibliotecas embutidas | Alta |
+
+---
+
+# 8. Requisitos Não Funcionais
+
+## RNF-001 — Plataforma-Alvo
+- Suporte primário a **Windows 11 x64** (Python 3.12 x64 embutido).
+- Compatibilidade secundária com Windows 10 x64 validada antes do empacotamento final.
+
+## RNF-002 — Desempenho e Responsividade da UI
+- A thread principal do Qt **nunca** deve realizar I/O de barramento, I/O de disco de captura ou espera bloqueante de protocolos.
+- Tabelas do Monitor devem usar modelos virtuais (`QAbstractTableModel`) com atualização em lotes (*batch flush*) em taxa controlada (padrão 20–30 Hz, configurável), evitando redesenho quadro-a-quadro.
+- Gráficos (`PyQtGraph`) devem utilizar buffers circulares `NumPy` com decimação/downsampling automático para manter fluidez sob tráfego intenso.
+
+## RNF-003 — Arquitetura de Concorrência
+
+```text
+                    CAN Hardware / Virtual Bus
+                                |
+                       python-can Notifier
+                        (Receive Thread)
+                                |
+                          BusDispatcher
+                      (Normaliza CANMessage)
+                                |
+        +-----------+-----------+-----------+-----------+
+        |           |           |           |           |
+   Bounded Q    Bounded Q   Bounded Q   Bounded Q   Direct/Q
+   (Monitor)    (Logger)    (Stats/Plot) (ISO-TP)   (Script)
+        |           |           |           |           |
+   Batch Timer  Logger Worker Stats/DBC   IsoTp Stack Script Worker
+   (20-30 Hz)   (Disk I/O)    (NumPy)     (UDS Client)
+        |           |           |
+   Qt Signals  ASC/BLF/CSV  PyQtGraph
+        |      SQLite/MF4   & Counters
+   Monitor Table
+```
+
+- Cada consumidor possui fila independente com capacidade máxima configurável e contadores próprios de descarte (`drop_count`).
+- Uma lentidão temporária na UI ou no Plotter **jamais** pode atrasar ou bloquear o `Logger Worker` ou o temporizador do `IsoTp Stack`.
+
+## RNF-004 — Integridade de Captura
+- Monitoramento contínuo da ocupação das filas e contagem explícita de qualquer mensagem descartada.
+- Nenhuma garantia irrealista de "zero perdas universal" independente de hardware: o software informa transparentemente a taxa real e sinaliza qualquer perda detectada.
+
+## RNF-005 — Segurança Operacional
+- Inicialização obrigatória em modo somente leitura/monitoramento.
+- Validação rigorosa de todos os campos antes de qualquer transmissão.
+- Diferenciação cromática inequívoca entre `RX` e `TX`.
+- Cancelamento automático imediato de transmissões cíclicas, Replay, TesterPresent e Scripts na desconexão ou falha crítica de barramento.
+- Diálogos de confirmação explícita obrigatórios para: **Replay em hardware físico**, **UDS ECU Reset (`0x11`)**, **Clear DTC (`0x14`)**, **Write DID (`0x2E`)** e **Routine Control (`0x31`)**.
+
+## RNF-006 — Modularidade e Manutenibilidade
+- Tipagem estática (`typing` / `Pydantic`), padronização automática com `ruff`, testes unitários + integração + UI (`pytest` / `pytest-qt`) e documentação técnica clara.
+
+## RNF-007 — Persistência e Isolamento de Dados
+- SQLite utilizado exclusivamente para configurações, perfis, metadados de sessões, presets, catálogos e histórico (nunca forçando consultas síncronas no SQLite a cada frame recebido na UI).
+- Na versão instalada, dados gravados em `%LOCALAPPDATA%\CANBUS-Studio` (sem exigir permissão de escrita em `Program Files`). Na versão portátil, suporte a modo autocontido (`./data` com fallback automático para `%LOCALAPPDATA%` se a mídia for somente leitura).
+
+## RNF-008 — Usabilidade e Tratamento de Erros
+- Erros de driver/hardware (ex.: `PCANBasic.dll` ausente, dispositivo em uso por outro processo, bitrate não suportado, cabo desconectado) devem ser traduzidos em mensagens claras em português com ação sugerida, mantendo os detalhes técnicos acessíveis em painel expansível e no `app.log`.
+
+---
+
+# 9. Requisitos de Hardware e Matriz de Compatibilidade
+
+## 9.1 Interfaces Suportadas e Requisitos de Driver no Windows
+
+| Fabricante / Tecnologia | Backend `python-can` | Biblioteca Python Embutida no Instalador | Requisito Externo no Windows | Prioridade |
+|---|---|---|---|---|
+| **Virtual CAN** | `virtual` / `udp_multicast` | `python-can`, `msgpack` | Nenhum (100% nativo) | Alta |
+| **PEAK PCAN** | `pcan` | `python-can`, `uptime` | Driver PEAK + `PCANBasic.dll` (instalador oficial PEAK) | Alta |
+| **Kvaser** | `kvaser` | `python-can` | Kvaser Drivers for Windows (`canlib32.dll`) | Alta |
+| **Vector** | `vector` | `python-can` | Vector XL Driver Library (`vxlapi64.dll`) | Alta |
+| **IXXAT** | `ixxat` | `python-can` | HMS/IXXAT VCI v4 Driver (`vcinpl2.dll`) | Média |
+| **CANable / candleLight** | `candle` e `gs_usb` | `python-can-candle`, `candle-api`, `gs-usb`, `pyusb`, `libusb-package` | Driver WinUSB nativo do Windows (ou Zadig WinUSB) | Alta |
+| **CANalyst-II** | `canalystii` | `canalystii`, `pyusb`, `libusb-package` | Driver WinUSB/libusb | Média |
+| **SLCAN (LAWICEL/USB-Serial)** | `slcan` | `python-can`, `pyserial` | Driver USB-Serial (COM port nativo Windows) | Alta |
+
+> **Nota sobre DLLs proprietárias:** As bibliotecas Python de integração de todos os fabricantes acima já estão instaladas e serão embutidas no executável. Drivers de kernel e DLLs proprietárias de fabricantes comerciais (PEAK, Kvaser, Vector, IXXAT) não podem ser redistribuídos livremente sem licença específica do fabricante; o `driver_checker.py` detecta sua presença no sistema e orienta o usuário com clareza caso o driver oficial ainda não esteja instalado. Para dispositivos baseados em `libusb` (`gs_usb`, `canalystii`), a DLL `libusb-1.0.dll` (via `libusb-package`, Apache 2.0) **é embutida diretamente no instalador**.
+
+## 9.2 Ficha de Capacidades por Interface
+
+Cada interface expõe um objeto `CANCapabilities` com três estados explícitos (`SUPPORTED`, `UNSUPPORTED`, `UNKNOWN`):
+- Fabricante, Modelo, Backend, Quantidade de canais.
+- Classical CAN, CAN FD, Standard ID (11-bit), Extended ID (29-bit).
+- Listen-Only (Silent Mode), Hardware Filtering, Error Frames, Remote Frames (RTR), Bus Load nativo.
+- Faixas suportadas de Nominal Bitrate e Data Bitrate FD.
+
+---
+
+# 10. Modelo de Banco de Dados Local (SQLite)
+
+Todas as tabelas são criadas e atualizadas por migrações versionadas (`schema_migrations`):
+
+1. **`settings`**: `id`, `key` (UNIQUE), `value`, `updated_at`
+2. **`hardware_profiles`**: `id`, `name`, `manufacturer`, `model`, `backend`, `channel`, `is_fd`, `bitrate`, `data_bitrate`, `listen_only`, `configuration_json`, `created_at`, `updated_at`
+3. **`capture_sessions`**: `id`, `session_name`, `start_time`, `end_time`, `hardware_profile_id`, `backend`, `channel`, `protocol`, `bitrate`, `data_bitrate`, `file_format`, `file_path`, `status` (`RECORDING` / `COMPLETE` / `PARTIAL_DROPPED` / `ERROR`), `messages_received`, `messages_transmitted`, `dropped_messages`, `notes`
+4. **`transmission_presets`**: `id`, `group_name`, `label`, `can_id`, `extended`, `is_fd`, `bitrate_switch`, `dlc`, `payload_hex`, `cycle_ms`, `enabled_by_default`, `dbc_message_name`, `created_at`
+5. **`transmission_history`**: `id`, `timestamp`, `can_id`, `extended`, `is_fd`, `bitrate_switch`, `dlc`, `payload_hex`, `source` (`MANUAL` / `CYCLIC` / `DBC` / `REPLAY` / `SCRIPT`), `result`, `error_message`
+6. **`dbc_files`**: `id`, `file_path`, `alias`, `bus_channel`, `enabled`, `auto_load`, `checksum_sha256`, `added_at`
+7. **`uds_profiles`**: `id`, `name`, `tx_id`, `rx_id`, `functional_id`, `addressing_mode`, `is_fd`, `tx_data_length`, `padding_byte`, `stmin`, `block_size`, `p2_timeout_ms`, `p2_star_timeout_ms`, `security_script_path`, `created_at`, `updated_at`
+8. **`uds_did_catalog`**: `id`, `did_hex`, `name`, `codec_type` (`ASCII` / `HEX` / `UINT8` / `UINT16` / `UINT32` / `INT16` / `INT32` / `FLOAT`), `endianness`, `unit`, `scale`, `description`, `is_builtin`
+
+---
+
+# 11. Inventário de Dependências Instaladas e Licenciamento
+
+Todas as bibliotecas abaixo já foram baixadas, instaladas e validadas no ambiente virtual `.venv` (Python 3.12.16 x64) e congeladas em `requirements.txt`:
+
+| Biblioteca | Versão Validada | Função no CANBUS Studio | Licença |
+|---|---|---|---|
+| `PySide6` (+ Essentials/Addons) | `6.12.1` | Interface gráfica Qt 6 Widgets | LGPL-3.0 / GPL / Comercial Qt |
+| `python-can` | `4.6.1` | Motor de comunicação Classical CAN / CAN FD e ASC/BLF/CSV/SQLite | LGPL-3.0 |
+| `cantools` | `46.0.0` | Parser, decodificador e codificador DBC / SYM / KCD / ARXML | MIT |
+| `can-isotp` | `2.0.7` | Camada de transporte ISO 15765-2 (Classical & CAN FD) | MIT |
+| `udsoncan` | `1.26.1` | Cliente de diagnóstico automotivo UDS (ISO 14229-1) | MIT |
+| `asammdf` | `8.8.35` | Exportação e leitura de capturas no formato ASAM MDF4 (`.mf4`) | LGPLv3+ |
+| `pyqtgraph` | `0.14.0` | Gráficos de sinais CAN em tempo real de alta performance | MIT |
+| `numpy` | `2.5.5` | Buffers circulares e cálculo estatístico/gráfico | BSD-3-Clause |
+| `qtawesome` | `1.4.2` | Ícones vetoriais profissionais para Qt 6 | MIT |
+| `pillow` | `13.0.0` | Geração de `.ico` multi-resolução e assets visuais | MIT-CMU |
+| `pyserial` | `3.5` | Suporte a interfaces SLCAN / USB-Serial | BSD |
+| `uptime` | `3.0.1` | Calibração de timestamps Windows (PCAN / Vector / Kvaser) | BSD |
+| `gs-usb` | `0.3.1` | Backend USB para adaptadores CANable / candleLight | MIT |
+| `python-can-candle` | `1.2.4` | Backend nativo Windows WinUSB para candleLight / CANable | LGPL |
+| `pyusb` | `1.3.1` | Acesso USB para `gs-usb` e `canalystii` | BSD |
+| `libusb-package` | `1.0.30.1` | Empacotamento da `libusb-1.0.dll` para Windows | Apache-2.0 |
+| `canalystii` | `0.1` | Backend para adaptadores USB CANalyst-II | BSD |
+| `msgpack` | `1.2.4` | Suporte ao barramento `udp_multicast` | Apache-2.0 |
+| `pydantic` | `2.14.4` | Validação de configurações, perfis e capacidades | MIT |
+| `pywin32` | `312` | Integração nativa Windows (portas, hardware, AppData) | PSF |
+| `psutil` | `7.2.2` | Telemetria de CPU/memória nos testes de desempenho e diagnóstico | BSD-3-Clause |
+| `pyinstaller` | `6.22.3` | Compilação de executável Windows + bundle portátil (`_internal/`) | GPLv2+ com exceção de bundling |
+| `pytest`, `pytest-qt`, `pytest-cov` | `9.2.0` / `4.5.0` / `7.1.0` | Testes unitários, integração, UI e cobertura | MIT |
+| `ruff` | `0.17.8` | Linter e formatador de código Python | MIT |
+
+## 11.1 Conformidade de Licenciamento para Distribuição
+
+Para distribuição comercial ou pública respeitando integralmente as licenças LGPLv3 (`PySide6`, `python-can`, `asammdf`, `python-can-candle`):
+- Utilizar o empacotamento **PyInstaller em modo `onedir`** (bibliotecas dinâmicas `.dll` / `.pyd` separadas em `_internal/`, permitindo relink/substituição das bibliotecas LGPL conforme exigido pela LGPLv3, diferente de `onefile` estático).
+- Incluir obrigatoriamente o arquivo `packaging/licenses/THIRD_PARTY_LICENSES.txt` e o menu *Ajuda → Sobre / Licenças* listando todas as bibliotecas e textos de licença.
+- Não redistribuir DLLs proprietárias de fabricantes (PCAN, Vector, Kvaser, IXXAT) sem autorização expressa do respectivo fabricante.
+
+---
+
+# 12. Critérios de Aceitação Completos (v1.0)
+
+| ID | Área | Condição Objetiva de Aprovação |
+|---|---|---|
+| AC-001 | Inicialização | Executável inicia em Windows 11 x64 limpo sem Python instalado |
+| AC-002 | UI & Tema | Todas as 12 telas principais acessíveis, responsivas e seguindo a identidade visual oficial |
+| AC-003 | Virtual CAN | Conecta no Virtual CAN, injeta tráfego simulado e valida RX/TX sem hardware físico |
+| AC-004 | Hardware & Capacidades | Lista backends, exibe ficha de capacidades (`Suportado`/`Não suportado`/`Não identificado`) e informa claramente DLL ausente |
+| AC-005 | Classical CAN | Recebe, valida e exibe frames Classical CAN (Standard 11-bit e Extended 29-bit) corretamente |
+| AC-006 | CAN FD | Configura nominal + data bitrate, recebe e transmite frames FD (até 64 bytes) com flags `FD`/`BRS` corretamente |
+| AC-007 | Monitor Modes | Alterna entre modo *Trace* e *Fixed/Overwrite* com cálculo de `Δt`, *byte-diff highlight* e pausa visual sem interromper captura |
+| AC-008 | Filtros | Filtros por ID, intervalo, máscara, conteúdo e DBC funcionam e indicam claramente Hardware vs Software |
+| AC-009 | Transmit Manual | Impede envio de ID/DLC/payload/flags inválidos e transmite corretamente frames válidos |
+| AC-010 | Transmit Cíclico | Envia frames no período configurado, obedece *Stop All* e cancela automaticamente ao desconectar |
+| AC-011 | DBC Manager | Carrega `.dbc`/`.sym`/`.kcd`/`.arxml`, inspeciona layout de bits, decodifica sinais inline no Monitor e codifica sinais no Transmit |
+| AC-012 | Logger | Grava sessões em ASC, BLF, CSV, SQLite e MF4 em thread separada e permite reabertura íntegra |
+| AC-013 | Integridade | Simulação de sobrecarga de fila contabiliza `dropped_messages` e marca sessão como `PARTIAL_DROPPED` com alerta visual |
+| AC-014 | Estatísticas & Plotter | Exibe contadores, bus load estimado e plota múltiplos sinais DBC em tempo real com zoom, cursores e exportação PNG/CSV |
+| AC-015 | Replay Virtual | Reproduz capturas ASC/BLF/CSV/SQLite com controle de velocidade (0.25x–5x), intervalo e loop |
+| AC-016 | Replay Físico | Exige diálogo explícito de confirmação de segurança antes de injetar no hardware físico e para instantaneamente via Stop |
+| AC-017 | ISO-TP | Envia e recebe payloads multi-frame (> 8 bytes Classical e > 64 bytes FD) sobre Virtual CAN e hardware compatível |
+| AC-018 | UDS Diagnostics | Executa `0x10`, `0x11`, `0x22`, `0x2E`, `0x27`, `0x19`, `0x14`, `0x31`, `0x3E` e Raw UDS contra simulador/ECU, decodificando DTCs e NRCs |
+| AC-019 | UDS Segurança | Serviços críticos (`0x11`, `0x14`, `0x2E`, `0x31`) exigem confirmação explícita antes da transmissão |
+| AC-020 | Scripting | Executa script Python em worker isolado acessando a API interna, exibe saída no console e respeita cancelamento imediato |
+| AC-021 | Concorrência | Sob alta carga (ex.: ≥ 5.000 msg/s em Virtual CAN com Monitor + DBC + Logger + Plotter ativos), a UI permanece responsiva |
+| AC-022 | Persistência | Configurações, perfis de hardware, presets TX, DBCs, perfis UDS e histórico permanecem salvos no SQLite após reinício |
+| AC-023 | Portable Edition | Pasta portátil funciona em máquina limpa sem admin e sem depender de permissão de escrita na pasta do executável |
+| AC-024 | Windows Installer | Instalador `.exe` instala, cria atalhos com ícone oficial, executa o software completo e desinstala limpo |
+
+---
+
+# 13. Plano de Construção Integral (Entrega Única v1.0 Completa)
+
+O desenvolvimento será conduzido em **6 fases técnicas sequenciais** sem cortes de escopo, culminando na compilação do software completo em versão portátil e instalador Windows:
+
+### Fase 1 — Fundação, Core CAN & Persistência
+- Estrutura `src/canbus_studio`, bootstrap Portable/Installed, logger interno, schema SQLite + migrações.
+- Modelos canônicos (`CANMessage`, `CANConfiguration`, `CANCapabilities`, `CANFilter`), `BusDispatcher` com filas bounded e contagem de perdas.
+- `BackendRegistry`, `CapabilityDetector`, `DriverChecker`, adaptador `Virtual` (+ simulador de tráfego) e todos os adaptadores multi-fabricante (`PCAN`, `Kvaser`, `Vector`, `IXXAT`, `candleLight/gs_usb`, `CANalyst-II`, `SLCAN`).
+- Shell visual PySide6 com tema oficial Dark/Light (`Logos/`), navegação lateral, barra de status e testes unitários base.
+
+### Fase 2 — Conexão, Monitor Completo, Filtros & Transmissão
+- `ConnectionService` + tela *Connection Manager* (perfis, CAN FD, bitrates, capacidades).
+- `MonitorService` + tela *CAN Monitor* (modelos virtuais `Trace` e `Fixed/Overwrite`, `Δt`, *byte-diff*, pausa visual, busca, cópia).
+- `FilterService` + tela *Filters* (HW vs SW, ID, intervalo, máscara, conteúdo).
+- `TransmissionService` + tela *CAN Transmit* (manual com validação estrita, cíclica/periódica, presets, histórico e cancelamento na desconexão).
+
+### Fase 3 — DBC Engine (`cantools`), Estatísticas & Plotter (`PyQtGraph`)
+- `DbcService` + tela *DBC Manager* (multi-arquivo, árvore ECU/Mensagens/Sinais, mapa visual de bits).
+- Integração transversal do DBC no Monitor (decodificação inline + árvore), Transmit (codificação por valores físicos) e Filtros.
+- `StatisticsService` + tela *Statistics* (bus load, tabela por ID, contadores).
+- Tela *Live Signal Plotter* em `PyQtGraph` + `NumPy` (múltiplos sinais, cursores, zoom, exportação PNG/CSV).
+
+### Fase 4 — Logger Multi-Formato & Replay Seguro
+- `LoggingService` + handlers `ASC`, `BLF`, `CSV`, `SQLite` e `MF4` (`asammdf`) em worker dedicado com monitoramento de integridade e detecção de `dropped_messages`.
+- Tela *CAN Logger* (sessões, saúde da fila, histórico no SQLite, exportação).
+- `ReplayService` + tela *CAN Replay* (player completo, velocidade, intervalo, loop, reprodução virtual e trava de confirmação para hardware físico).
+
+### Fase 5 — Protocolos Automotivos (`can-isotp`, `udsoncan`) & Scripting
+- `IsoTpService` + tela *ISO-TP Console* (endereçamento completo, Classical & CAN FD, log de PDUs).
+- `UdsService` + tela *UDS Diagnostics* (`0x10`, `0x11`, `0x22`, `0x2E`, `0x27` com provedor Seed→Key, `0x19` com decodificador de DTCs, `0x14`, `0x31`, `0x3E`, Raw UDS, catálogo de DIDs, perfis de ECU e confirmações de segurança).
+- `ScriptingService` + tela *Scripting* (editor com syntax highlight, API controlada, worker cancelável e scripts de exemplo).
+- Dashboard consolidado integrando métricas e atalhos de todos os módulos.
+
+### Fase 6 — Validação Integral, Otimização & Compilação do Instalador
+- Execução completa da suíte de testes (`unit`, `integration`, `ui`, `performance` com benchmarks de vazão/CPU/memória/drops).
+- Geração automática de `app.ico` e assets a partir de `Logos/Canbusstudio_logo.png`.
+- Empacotamento **PyInstaller (`onedir`)** incluindo todos os *hidden imports* (`can.interfaces.*`, `cantools`, `isotp`, `udsoncan`, `pyqtgraph`, `qtawesome`, `asammdf`, `gs_usb`, `candle_api`, `canalystii`, `serial`, `libusb-1.0.dll`) e exclusão de módulos não utilizados (ex.: `PySide6.QtWebEngine` caso não usado, reduzindo drasticamente o tamanho do instalador!).
+- Compilação do **Portable ZIP** e do **Instalador Windows x64 (`CANBUS-Studio-Setup-1.0.0-x64.exe`)** via **Inno Setup 6**, validados em ambiente Windows limpo.
+
+---
+
+# 14. Especificação de Empacotamento e Distribuição Final
+
+## 14.1 Portable Edition (`CANBUS-Studio-1.0.0-Portable-x64.zip`)
+
+```text
+CANBUS-Studio-Portable/
+├── CANBUS-Studio.exe               # Executável principal (ícone oficial)
+├── portable.flag                   # Sinaliza modo portátil (dados em ./data se gravável)
+├── _internal/                      # Runtime Python 3.12 + PySide6 + todas as bibliotecas + libusb-1.0.dll
+├── resources/                      # Ícones, estilos QSS, DBC e scripts de exemplo
+├── licenses/                       # THIRD_PARTY_LICENSES.txt
+└── README.txt
+```
+
+## 14.2 Windows Installer Edition (`CANBUS-Studio-Setup-1.0.0-x64.exe`)
+
+Gerado com **Inno Setup 6 (`ISCC.exe`)** a partir do bundle validado pelo PyInstaller:
+- Instalação padrão em `{autopf}\CANBUS Studio` (suporte a instalação por usuário ou administrativa).
+- Atalhos no Menu Iniciar e opção de atalho na Área de Trabalho com ícone oficial.
+- Registro de versão e informações do publicador em *Aplicativos Instalados* do Windows.
+- Associação opcional de extensões `.dbc`, `.blf` e `.asc` ao CANBUS Studio.
+- Desinstalador completo com opção explícita para manter ou remover dados do usuário em `%LOCALAPPDATA%\CANBUS-Studio`.
+- **Otimização de tamanho no PyInstaller:** O arquivo `.spec` excluirá explicitamente submódulos pesados não utilizados do Qt (como `QtWebEngine*`, `Qt3D*`, `QtMultimedia*`, `QtQuick*`), mantendo o instalador enxuto e rápido mesmo embarcando o stack completo (`PySide6 Widgets + python-can + cantools + can-isotp + udsoncan + pyqtgraph + asammdf + todos os adaptadores`).
