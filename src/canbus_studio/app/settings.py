@@ -103,8 +103,8 @@ class SettingsStore:
                 log.exception("Listener de preferências falhou")
 
     def update(self, **changes: object) -> AppSettings:
-        self.settings = self.settings.model_copy(update=changes)
-        AppSettings.model_validate(self.settings.model_dump())
+        # Valida antes de aceitar: um valor inválido não pode contaminar o estado em memória
+        self.settings = AppSettings.model_validate({**self.settings.model_dump(), **changes})
         self.save()
         return self.settings
 
