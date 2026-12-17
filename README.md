@@ -15,6 +15,11 @@
   <img alt="python-can" src="https://img.shields.io/badge/python--can-4.6-152232">
   <img alt="Plataforma" src="https://img.shields.io/badge/Windows-11%20x64-1E2C3C">
   <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0-F59E0B">
+  <a href="LICENSE"><img alt="Licença" src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0--or--later-10B981"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/03_monitor_fixed.png" alt="CAN Monitor com decodificação DBC em tempo real" width="900">
 </p>
 
 ---
@@ -22,6 +27,7 @@
 ## Sumário
 
 - [Visão geral](#visão-geral)
+- [Capturas de tela](#capturas-de-tela)
 - [Módulos da v1.0](#módulos-da-v10)
 - [Hardware suportado](#hardware-suportado)
 - [Arquitetura](#arquitetura)
@@ -46,6 +52,67 @@ O **CANBUS Studio** é um analisador CAN profissional que pode ser usado tanto c
 adaptadores de hardware (`hardware/`).
 
 O documento de requisitos completo está em [README.prd](README.prd).
+
+## Capturas de tela
+
+Todas as telas abaixo foram capturadas com o **Virtual CAN** e a ECU simulada, sem nenhum hardware.
+Para gerá-las de novo: `.\.venv\Scripts\python scripts\capture_screenshots.py`.
+
+### Visão geral e conexão
+
+| Dashboard | Connection Manager |
+|---|---|
+| ![Dashboard com conexão, contadores, módulos ativos e IDs mais frequentes](docs/screenshots/01_dashboard.png) | ![Connection Manager com interface, bitrates, simulação e matriz de capacidades](docs/screenshots/02_connection_disconnected.png) |
+| Estado da conexão, taxa, bus load, saúde das filas e atalhos. | Interface, canal, Classical/FD, bit timing e capacidades do adaptador. |
+
+### Monitoramento
+
+| CAN Monitor — Fixed | CAN Monitor — Trace |
+|---|---|
+| ![Monitor Fixed com sinais DBC decodificados e bytes alterados destacados](docs/screenshots/03_monitor_fixed.png) | ![Monitor Trace cronológico](docs/screenshots/04_monitor_trace.png) |
+| Um ID por linha, sinais DBC como filhos e destaque dos bytes que mudaram. | Fluxo cronológico com busca, pausa e cópia. |
+
+| Estatísticas | Tema claro |
+|---|---|
+| ![Estatísticas com gráficos de taxa e carga e tabela por ID](docs/screenshots/08_statistics.png) | ![Monitor no tema claro](docs/screenshots/17_monitor_light_theme.png) |
+| Taxa, carga estimada, ciclo por ID e saúde das filas internas. | Temas escuro e claro, trocados ao vivo. |
+
+### Transmissão e filtros
+
+| Transmit | Filtros |
+|---|---|
+| ![Transmit com frame raw e transmissões cíclicas CAN e CAN FD](docs/screenshots/05_transmit.png) | ![Filtros de software e hardware com alterações pendentes](docs/screenshots/06_filters.png) |
+| Frames raw/DBC, cíclicos Classical e FD/BRS e STOP ALL. | Regras por ID, intervalo, máscara, direção e DBC, com escopo por módulo. |
+
+### Gravação, replay e gráficos
+
+| Logger | Replay |
+|---|---|
+| ![Logger gravando em ASC com contadores e histórico de sessões](docs/screenshots/07_logger_recording.png) | ![Replay de captura ASC com prévia e seleção de IDs](docs/screenshots/10_replay.png) |
+| ASC/BLF/CSV/SQLite/MF4, sem descarte silencioso, com histórico de sessões. | Pipeline local ou barramento, velocidade, intervalo e IDs. |
+
+| Plotter |  |
+|---|---|
+| ![Plotter com quatro sinais em eixos sincronizados e cursores A/B](docs/screenshots/09_plotter.png) | Até 4 eixos sincronizados, cursores A/B com Δ, pausa e exportação PNG/CSV/MF4. |
+
+### Automotivo: DBC, ISO-TP e UDS
+
+| DBC Manager | ISO-TP Console |
+|---|---|
+| ![DBC Manager com árvore de mensagens e tabela de sinais](docs/screenshots/11_dbc_manager.png) | ![ISO-TP Console com PDUs multi-frame](docs/screenshots/12_isotp.png) |
+| Vários bancos com prioridade, sinais, mapa de bits e conflitos. | PDUs segmentadas com Flow Control, padding e CAN FD. |
+
+| UDS — DIDs | UDS — DTCs |
+|---|---|
+| ![UDS Diagnostics lendo o catálogo de DIDs](docs/screenshots/13_uds_dids.png) | ![UDS Diagnostics listando DTCs com flags de status](docs/screenshots/14_uds_dtcs.png) |
+| Sessões, Security Access, leitura/escrita de DIDs e log de PDUs. | DTCs com máscara de status, snapshot, dados estendidos e limpeza confirmada. |
+
+### Automação e sobre
+
+| Scripting | Sobre e licenças |
+|---|---|
+| ![Editor de scripts Python executando varredura de DIDs UDS](docs/screenshots/15_scripting.png) | ![Tela Sobre com autor, licença GPL e componentes de terceiros](docs/screenshots/16_settings_about.png) |
+| Editor Python com a API `canbus`, console e execução interrompível. | Autor, licença, link do código-fonte e componentes de terceiros. |
 
 ## Módulos da v1.0
 
@@ -122,7 +189,8 @@ CanBUS_Studio/
 │   ├── ui/                       Janela principal, tema e uma pasta por tela
 │   └── resources/                Ícones, estilos, imagens, DBC de exemplo
 ├── tests/                        unit · integration · ui · hardware · performance
-├── scripts/                      generate_icons.py · collect_licenses.py · build_portable.ps1 · build_installer.ps1
+├── docs/screenshots/             Capturas de tela usadas neste README
+├── scripts/                      generate_icons.py · capture_screenshots.py · collect_licenses.py · build_*.ps1
 └── packaging/                    pyinstaller/ · inno/ · licenses/
 ```
 
