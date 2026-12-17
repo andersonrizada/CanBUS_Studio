@@ -141,6 +141,8 @@ class DbcPage(Page):
         self.dbs.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.dbs.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.dbs.horizontalHeader().setSectionResizeMode(5, QHeaderView.ResizeMode.Stretch)
+        self.dbs.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
+        self.dbs.setColumnWidth(1, 220)
         self.dbs.setMaximumHeight(170)
         top.body.addWidget(self.dbs)
         self.root.addWidget(top)

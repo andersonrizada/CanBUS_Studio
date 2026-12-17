@@ -45,7 +45,7 @@ class VirtualAdapter(HardwareAdapter):
         caps.nominal_bitrate_range = (10_000, 1_000_000)
         caps.data_bitrate_range = (1_000_000, 8_000_000)
         caps.notes += [
-            "Listen-Only emulado pelo CANBUS Studio (transmissões bloqueadas).",
+            "Modo Listen-Only, se ativado no perfil, é emulado pelo CANBUS Studio (bloqueia transmissões).",
             "Bitrates são apenas informativos (usados para estimar o bus load).",
         ]
         return caps

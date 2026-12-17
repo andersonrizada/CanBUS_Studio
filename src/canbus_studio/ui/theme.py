@@ -123,6 +123,11 @@ QCheckBox, QRadioButton {{ background: transparent; spacing: 6px; }}
 QCheckBox::indicator, QRadioButton::indicator {{ width: 15px; height: 15px; }}
 QCheckBox::indicator {{ border: 1px solid {p.border}; border-radius: 3px; background: {p.input_bg}; }}
 QCheckBox::indicator:checked {{ background: {p.accent}; border-color: {p.accent}; }}
+QRadioButton::indicator {{ border: 1px solid {p.border}; border-radius: 8px; background: {p.input_bg}; }}
+QRadioButton::indicator:checked {{ border-color: {p.accent};
+    background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
+                                stop:0 {p.accent}, stop:0.42 {p.accent}, stop:0.52 {p.input_bg}, stop:1 {p.input_bg}); }}
+QRadioButton::indicator:disabled, QCheckBox::indicator:disabled {{ border-color: {p.text_muted}; }}
 
 QTabWidget::pane {{ border: 1px solid {p.border}; border-radius: 6px; top: -1px; background: {p.panel}; }}
 QTabBar::tab {{ background: transparent; color: {p.text_muted}; padding: 7px 14px; border: none;

@@ -173,6 +173,8 @@ class LoggerPage(Page):
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(8, QHeaderView.ResizeMode.Stretch)
+        self.table.setWordWrap(False)
+        self.table.setTextElideMode(Qt.TextElideMode.ElideMiddle)
         self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         hist.body.addWidget(self.table, 1)
         self.root.addWidget(hist, 1)
@@ -409,7 +411,10 @@ class LoggerPage(Page):
         color = p.error if st.queue_fill > 0.8 else p.warning if st.queue_fill > 0.5 else p.accent
         self.queue.setStyleSheet(f"QProgressBar::chunk {{ background: {color}; }}")
         parts = f" (parte {len(st.parts)})" if len(st.parts) > 1 else ""
-        txt = f"Arquivo: {st.file_path}{parts}" if st.file_path else ""
+        txt = ""
+        if st.file_path:
+            fp = Path(st.file_path)
+            txt = f"Arquivo: <b>{fp.name}</b>{parts}<br>Pasta: {fp.parent}"
         if st.error:
-            txt += f"\n<span style='color:{p.error}'>Erro: {st.error}</span>"
+            txt += f"<br><span style='color:{p.error}'>Erro: {st.error}</span>"
         self.file_label.setText(txt)

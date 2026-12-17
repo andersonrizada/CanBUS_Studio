@@ -116,6 +116,7 @@ class DashboardPage(Page):
         self.top_ids.setFont(theme.mono_font(10))
         self.top_ids.setStyleSheet("background: transparent;")
         top_ids.body.addWidget(self.top_ids)
+        top_ids.body.addStretch(1)
         self.root.addWidget(top_ids, 1)
 
         self.btn_virtual.clicked.connect(window.start_virtual)

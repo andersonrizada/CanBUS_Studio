@@ -104,6 +104,7 @@ class RawEditor(Card):
         btns.addWidget(self.period)
         btns.addWidget(self.btn_cyclic)
         self.body.addLayout(btns)
+        self.body.addStretch(1)
 
         for sig in (self.can_id.textChanged, self.payload.textChanged):
             sig.connect(self._validate)

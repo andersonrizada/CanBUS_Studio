@@ -13,6 +13,18 @@ from typing import Any
 
 from canbus_studio.core.exceptions import ProtocolError
 
+
+def detect_text_encoding(path: Path) -> str:
+    """DBC/SYM não declaram codificação: UTF-8 (com ou sem BOM) se válido, senão cp1252 (padrão Vector)."""
+    raw = path.read_bytes()
+    if raw.startswith(b"\xef\xbb\xbf"):
+        return "utf-8-sig"
+    try:
+        raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return "cp1252"
+    return "utf-8"
+
 log = logging.getLogger(__name__)
 
 SUPPORTED_EXTENSIONS = (".dbc", ".sym", ".kcd", ".arxml")
@@ -89,11 +101,14 @@ class DbcManager:
         if not p.is_file():
             raise ProtocolError(f"Arquivo não encontrado: {p}")
         warnings: list[str] = []
+        opts: dict[str, Any] = {}
+        if p.suffix.lower() in (".dbc", ".sym"):
+            opts["encoding"] = detect_text_encoding(p)
         try:
-            db = cantools.database.load_file(str(p), strict=True)
+            db = cantools.database.load_file(str(p), strict=True, **opts)
         except Exception as strict_exc:
             try:
-                db = cantools.database.load_file(str(p), strict=False)
+                db = cantools.database.load_file(str(p), strict=False, **opts)
                 warnings.append(f"Carregado em modo tolerante: {strict_exc}")
             except Exception as exc:
                 raise ProtocolError(

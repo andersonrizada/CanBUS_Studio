@@ -161,3 +161,18 @@ def test_uds_against_simulator():
         ecu.stop()
         rig.close()
     time.sleep(0.05)
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "cp1252", "utf-8-sig"])
+def test_dbc_comment_encoding_detected(tmp_path, encoding):
+    """Comentários acentuados devem ser lidos corretamente em DBCs UTF-8 e cp1252 (Vector)."""
+    text = (
+        'VERSION ""\n\nNS_ :\n\nBS_:\n\nBU_: ECU\n\n'
+        'BO_ 256 Motor: 8 ECU\n SG_ Rotacao : 0|16@1+ (1,0) [0|65535] "rpm" Vector__XXX\n\n'
+        'CM_ BO_ 256 "Pressão — ciclo";\n'
+    )
+    path = tmp_path / f"enc_{encoding}.dbc"
+    path.write_bytes(text.encode(encoding))
+    m = DbcManager()
+    m.load(path)
+    assert m.message_by_name("Motor").comment == "Pressão — ciclo"

@@ -261,9 +261,13 @@ class SettingsPage(Page):
     def _about(self) -> QWidget:
         w = QWidget()
         lay = QVBoxLayout(w)
-        lay.setContentsMargins(0, 8, 0, 0)
+        w.setStyleSheet("QLabel { background: transparent; }")
+        lay.setContentsMargins(14, 14, 14, 10)
+        lay.setSpacing(10)
         head = QHBoxLayout()
+        head.setSpacing(16)
         logo = QLabel()
+        logo.setStyleSheet("background: transparent;")
         pm = QPixmap(str(resources_dir() / "images" / "logo_full.png"))
         if not pm.isNull():
             logo.setPixmap(pm.scaledToHeight(84, Qt.TransformationMode.SmoothTransformation))
@@ -295,10 +299,12 @@ class SettingsPage(Page):
             for c, v in enumerate((name, _version(name), lic, use)):
                 table.setItem(r, c, QTableWidgetItem(v))
         lay.addWidget(table, 1)
-        lay.addWidget(QLabel("Os componentes LGPL são distribuídos como bibliotecas dinâmicas substituíveis (pasta "
-                             "_internal do pacote). Os textos completos das licenças acompanham a instalação em "
-                             "'licenses/THIRD_PARTY_LICENSES.txt'. Drivers de fabricantes (PEAK, Kvaser, Vector, "
-                             "IXXAT) não são redistribuídos e devem ser instalados separadamente."))
+        note = QLabel("Os componentes LGPL são distribuídos como bibliotecas dinâmicas substituíveis (pasta "
+                      "_internal do pacote). Os textos completos das licenças acompanham a instalação em "
+                      "'licenses/THIRD_PARTY_LICENSES.txt'. Drivers de fabricantes (PEAK, Kvaser, Vector, "
+                      "IXXAT) não são redistribuídos e devem ser instalados separadamente.")
+        note.setWordWrap(True)
+        lay.addWidget(note)
         row = QHBoxLayout()
         b = button("Abrir arquivo de licenças", "mdi6.file-document-outline")
         b.clicked.connect(self._open_licenses)

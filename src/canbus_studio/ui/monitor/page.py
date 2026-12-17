@@ -238,7 +238,7 @@ class MonitorPage(Page):
         self.fixed_view.header().setSortIndicatorShown(True)
         self.fixed_view.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.fixed_view.setItemDelegateForColumn(4, ByteDiffDelegate(self.opts, self.fixed_view))
-        for i, w in enumerate([120, 42, 40, 40, 380, 80, 80, 80, 70, 70, 200]):
+        for i, w in enumerate([190, 42, 40, 40, 380, 80, 80, 80, 70, 70, 200]):
             self.fixed_view.setColumnWidth(i, w)
 
         self.views = QStackedWidget()
